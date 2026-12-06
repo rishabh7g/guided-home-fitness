@@ -14,6 +14,12 @@ export function CircularTimer({
   const safeTotal = Math.max(1, totalSec);
   const progress = Math.min(1, Math.max(0, remainingSec / safeTotal));
   const isFinalThree = remainingSec > 0 && remainingSec <= 3;
+  const isMultiMinute = remainingSec >= 100;
+
+  const displayValue = isMultiMinute
+    ? `${Math.floor(remainingSec / 60)}:${String(remainingSec % 60).padStart(2, '0')}`
+    : String(remainingSec);
+  const unitLabel = isMultiMinute ? 'min' : 'sec';
 
   const radius = size === 'lg' ? 76 : 62;
   const strokeWidth = size === 'lg' ? 12 : 10;
@@ -31,6 +37,12 @@ export function CircularTimer({
   const unitColor = variant === 'amber' ? 'text-amber-900' : 'text-slate-600';
   const svgSizeClass =
     size === 'lg' ? 'w-36 h-36 sm:w-44 sm:h-44' : 'w-32 h-32 sm:w-36 sm:h-36';
+
+  const digitSizeClass = isMultiMinute
+    ? 'text-[42px] sm:text-[48px]'
+    : size === 'lg'
+      ? 'text-[56px] sm:text-[64px]'
+      : 'text-[56px]';
 
   return (
     <div
@@ -68,14 +80,12 @@ export function CircularTimer({
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <span
           aria-live="polite"
-          className={`font-extrabold tabular-nums leading-none ${textColor} ${
-            size === 'lg' ? 'text-[56px] sm:text-[64px]' : 'text-[56px]'
-          }`}
+          className={`font-extrabold tabular-nums leading-none ${textColor} ${digitSizeClass}`}
         >
-          {remainingSec}
+          {displayValue}
         </span>
         <span className={`text-xs font-bold uppercase tracking-widest mt-1 ${unitColor}`}>
-          sec
+          {unitLabel}
         </span>
       </div>
     </div>

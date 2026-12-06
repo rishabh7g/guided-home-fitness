@@ -12,7 +12,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'icons/*.png', 'images/exercises/*'],
+      includeAssets: ['favicon.svg', 'icons/*.png', 'images/exercises/*', 'data/profiles/*.json'],
       manifest: {
         name: 'Guided Home Fitness',
         short_name: 'Home Workout',

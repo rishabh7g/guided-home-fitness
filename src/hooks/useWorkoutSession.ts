@@ -29,7 +29,7 @@ import {
   type ActiveSessionCheckpoint,
 } from '../services/storage';
 import { acquireWakeLock, releaseWakeLock } from '../services/wakeLock';
-import type { ExerciseItem, ExerciseStep, WorkoutDay, WorkoutProgram } from '../types/workout';
+import type { ExerciseItem, ExerciseStep, WorkoutDay, WorkoutProfile } from '../types/workout';
 import { useAccurateTimer } from './useAccurateTimer';
 
 export interface WorkoutSessionController {
@@ -64,12 +64,15 @@ export interface WorkoutSessionController {
   toggleMute: () => void;
 }
 
-export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionController {
-  const days = program.days;
+export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionController {
+  const profileId = profile.id;
+  const days = profile.days;
 
-  const [scheduledDayId, setScheduledDayIdState] = useState<string>(() => getScheduledDayId(days));
+  const [scheduledDayId, setScheduledDayIdState] = useState<string>(() =>
+    getScheduledDayId(profileId, days)
+  );
   const [checkpoint, setCheckpoint] = useState<ActiveSessionCheckpoint | null>(() =>
-    loadSameDayCheckpoint(days)
+    loadSameDayCheckpoint(profileId, days)
   );
   const [cursor, setCursor] = useState<SessionCursor | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -180,9 +183,9 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
       if (nextCursor.stage === 'complete') {
         timerRef.current?.stop();
         releaseWakeLock();
-        clearCheckpoint();
+        clearCheckpoint(profileId);
         setCheckpoint(null);
-        const nextId = rotateToNextDay(days, day.id);
+        const nextId = rotateToNextDay(profileId, days, day.id);
         setScheduledDayIdState(nextId);
         announceStage(day, nextCursor);
         return;
@@ -202,7 +205,7 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
         timerRef.current?.stop();
       }
 
-      saveCheckpoint({
+      saveCheckpoint(profileId, {
         cursor: nextCursor,
         remainingSec: startDuration,
         elapsedSec: elapsedSecRef.current,
@@ -210,7 +213,7 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
 
       announceStage(day, nextCursor, overrideDurationSec !== undefined);
     },
-    [announceStage, days]
+    [announceStage, days, profileId]
   );
 
   const handleTimerComplete = useCallback(() => {
@@ -245,12 +248,12 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
   useEffect(() => {
     if (!cursor || cursor.stage === 'complete') return;
     const stageDur = getStageDurationSec(activeDay, cursor);
-    saveCheckpoint({
+    saveCheckpoint(profileId, {
       cursor,
       remainingSec: stageDur !== null ? timer.remainingSec : null,
       elapsedSec,
     });
-  }, [activeDay, cursor, elapsedSec, timer.isRunning, timer.remainingSec]);
+  }, [activeDay, cursor, elapsedSec, profileId, timer.isRunning, timer.remainingSec]);
 
   useEffect(() => {
     return () => {
@@ -281,20 +284,20 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
   }, [checkpoint, days, scheduledDay, startWorkout, transitionToCursor]);
 
   const startOver = useCallback(() => {
-    clearCheckpoint();
+    clearCheckpoint(profileId);
     setCheckpoint(null);
     startWorkout();
-  }, [startWorkout]);
+  }, [profileId, startWorkout]);
 
   const switchScheduledDay = useCallback(() => {
     if (days.length < 2) return;
     const idx = days.findIndex((d) => d.id === scheduledDay.id);
     const nextDay = days[(idx + 1) % days.length];
-    setScheduledDayId(nextDay.id);
+    setScheduledDayId(profileId, nextDay.id);
     setScheduledDayIdState(nextDay.id);
-    clearCheckpoint();
+    clearCheckpoint(profileId);
     setCheckpoint(null);
-  }, [days, scheduledDay.id]);
+  }, [days, profileId, scheduledDay.id]);
 
   const completeRepStep = useCallback(() => {
     unlockAudio();
@@ -340,13 +343,13 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
     if (!prev) {
       timer.stop();
       releaseWakeLock();
-      clearCheckpoint();
+      clearCheckpoint(profileId);
       setCheckpoint(null);
       setCursor(null);
       return;
     }
     transitionToCursor(activeDay, prev);
-  }, [activeDay, days, timer, transitionToCursor]);
+  }, [activeDay, profileId, timer, transitionToCursor]);
 
   const backToHome = useCallback(() => {
     cancelSpeech();
@@ -354,8 +357,8 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
     releaseWakeLock();
     setIsVideoOpen(false);
     setCursor(null);
-    setCheckpoint(loadSameDayCheckpoint(days));
-  }, [days, timer]);
+    setCheckpoint(loadSameDayCheckpoint(profileId, days));
+  }, [days, profileId, timer]);
 
   const openVideoModal = useCallback(() => {
     wasRunningBeforeVideoRef.current = timer.isRunning;

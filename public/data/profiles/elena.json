@@ -1,5 +1,9 @@
 {
-  "programName": "Guided Home Fitness",
+  "id": "elena",
+  "name": "Elena",
+  "avatarInitials": "EL",
+  "tagline": "Home Chair & Bed • 2 Days",
+  "daysCount": 2,
   "days": [
     {
       "id": "day_1",

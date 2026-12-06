@@ -1,7 +1,6 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import workoutsJson from '../data/workouts.json';
 import {
   advanceCursor,
   createInitialCursor,
@@ -18,16 +17,24 @@ import {
   rotateToNextDay,
   saveCheckpoint,
 } from '../services/storage';
-import type { WorkoutProgram } from '../types/workout';
+import type { WorkoutProfile, WorkoutProfileSummary } from '../types/workout';
 import { extractYouTubeId } from '../utils/assets';
 
-const program = workoutsJson as WorkoutProgram;
+const profilesIndex = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/profiles/index.json'), 'utf8')
+) as WorkoutProfileSummary[];
 
-describe('workouts.json schema & exercise assets', () => {
-  it('validates all days are 100% time-based, valid YouTube URLs, and all images exist in public/', () => {
-    expect(program.days).toHaveLength(2);
+const elenaProfile = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/profiles/elena.json'), 'utf8')
+) as WorkoutProfile;
 
-    for (const day of program.days) {
+describe('synced profiles JSON & exercise assets', () => {
+  it('validates index.json, elena.json timed schema, YouTube URLs, and public/ image existence', () => {
+    expect(profilesIndex.length).toBeGreaterThanOrEqual(1);
+    expect(profilesIndex.some((p) => p.id === 'elena')).toBe(true);
+    expect(elenaProfile.days).toHaveLength(2);
+
+    for (const day of elenaProfile.days) {
       expect(day.exercises.length).toBe(7);
 
       for (const ex of day.exercises) {
@@ -54,7 +61,7 @@ describe('workouts.json schema & exercise assets', () => {
 
 describe('sessionMachine state transitions', () => {
   it('walks Day 1 completely with Left/Right bilateral flow, compound #5, and final #7 direct completion', () => {
-    const day1 = program.days[0];
+    const day1 = elenaProfile.days[0];
     let cursor = createInitialCursor(day1);
     const trace: string[] = [];
 
@@ -73,7 +80,6 @@ describe('sessionMachine state transitions', () => {
     expect(cursor.stage).toBe('complete');
     expect(guard).toBeLessThan(250);
 
-    // Standing Glute Kickbacks d1_4: 2 sets of 20s Left -> 5s switch -> 20s Right -> 90s Rest
     const d1_4_Trace = trace.filter((entry) => entry.startsWith('d1_4|'));
     expect(d1_4_Trace).toEqual([
       'd1_4|set1|step0|left|get_ready|dur=5|time',
@@ -88,7 +94,6 @@ describe('sessionMachine state transitions', () => {
       'd1_4|set2|step0|right|rest|dur=90|time',
     ]);
 
-    // Compound exercise d1_5: 2 sets of (25s Calf Raises -> 5s Get Ready -> 15s Left -> 5s Switch -> 15s Right -> 90s Rest)
     const d1_5_Trace = trace.filter((entry) => entry.startsWith('d1_5|'));
     expect(d1_5_Trace).toEqual([
       'd1_5|set1|step0|both|get_ready|dur=5|time',
@@ -107,7 +112,6 @@ describe('sessionMachine state transitions', () => {
       'd1_5|set2|step1|right|rest|dur=90|time',
     ]);
 
-    // Bilateral stretch d1_6: 5s Get Ready -> 25s Left -> 5s Switch -> 25s Right -> 15s Rest
     const d1_6_Trace = trace.filter((entry) => entry.startsWith('d1_6|'));
     expect(d1_6_Trace).toEqual([
       'd1_6|set1|step0|left|get_ready|dur=5|time',
@@ -117,7 +121,6 @@ describe('sessionMachine state transitions', () => {
       'd1_6|set1|step0|right|rest|dur=15|time',
     ]);
 
-    // Final breathing d1_7 is timed 60s and finishes directly without rest
     const d1_7_Trace = trace.filter((entry) => entry.startsWith('d1_7|'));
     expect(d1_7_Trace).toEqual([
       'd1_7|set1|step0|both|get_ready|dur=5|time',
@@ -126,7 +129,7 @@ describe('sessionMachine state transitions', () => {
   });
 
   it('walks Day 2 completely including Firm Bed position transition preview during rest', () => {
-    const day2 = program.days[1];
+    const day2 = elenaProfile.days[1];
     let cursor = createInitialCursor(day2);
     let sawMoveToFirmBedPreview = false;
 
@@ -147,23 +150,19 @@ describe('sessionMachine state transitions', () => {
   });
 
   it('stepBackCursor rewinds cleanly across Left/Right and timed stages and returns null at start', () => {
-    const day1 = program.days[0];
+    const day1 = elenaProfile.days[0];
     let cursor = createInitialCursor(day1);
 
-    // At initial get_ready, stepping back returns null (back to Home)
     expect(stepBackCursor(day1, cursor)).toBeNull();
 
-    // Advance to active and step back
-    cursor = advanceCursor(day1, cursor); // active 60s
+    cursor = advanceCursor(day1, cursor);
     expect(stepBackCursor(day1, cursor)).toBeNull();
 
-    // Advance to rest after d1_1
-    cursor = advanceCursor(day1, cursor); // rest 15s
+    cursor = advanceCursor(day1, cursor);
     const rewoundFromRest = stepBackCursor(day1, cursor);
     expect(rewoundFromRest?.exerciseIndex).toBe(0);
     expect(rewoundFromRest?.stage).toBe('get_ready');
 
-    // Test stepping back during switch_side / right in d1_6 -> returns to Left active
     let stretchCursor = createInitialCursor(day1);
     while (
       !(
@@ -179,20 +178,21 @@ describe('sessionMachine state transitions', () => {
   });
 });
 
-describe('storage rotation and same-day checkpoint recovery', () => {
+describe('per-profile storage rotation and same-day checkpoint recovery', () => {
   beforeEach(() => {
     window.localStorage.clear();
   });
 
-  it('rotates Day 1 -> Day 2 -> Day 1 upon completion', () => {
-    expect(getScheduledDayId(program.days)).toBe('day_1');
-    const afterDay1 = rotateToNextDay(program.days, 'day_1');
-    expect(afterDay1).toBe('day_2');
-    expect(getScheduledDayId(program.days)).toBe('day_2');
+  it('isolates scheduled day rotation and checkpoints across profiles', () => {
+    expect(getScheduledDayId('elena', elenaProfile.days)).toBe('day_1');
+    expect(getScheduledDayId('other', elenaProfile.days)).toBe('day_1');
 
-    const afterDay2 = rotateToNextDay(program.days, 'day_2');
+    rotateToNextDay('elena', elenaProfile.days, 'day_1');
+    expect(getScheduledDayId('elena', elenaProfile.days)).toBe('day_2');
+    expect(getScheduledDayId('other', elenaProfile.days)).toBe('day_1');
+
+    const afterDay2 = rotateToNextDay('elena', elenaProfile.days, 'day_2');
     expect(afterDay2).toBe('day_1');
-    expect(getScheduledDayId(program.days)).toBe('day_1');
   });
 
   it('loads same-day checkpoints, discards stale checkpoints, and discards legacy side_1 values', () => {
@@ -208,20 +208,18 @@ describe('storage rotation and same-day checkpoint recovery', () => {
       stage: 'active' as const,
     };
 
-    saveCheckpoint({ cursor, remainingSec: 32, elapsedSec: 320 }, today);
-    expect(loadSameDayCheckpoint(program.days, today)?.cursor.exerciseIndex).toBe(2);
+    saveCheckpoint('elena', { cursor, remainingSec: 32, elapsedSec: 320 }, today);
+    expect(loadSameDayCheckpoint('elena', elenaProfile.days, today)?.cursor.exerciseIndex).toBe(2);
+    expect(loadSameDayCheckpoint('other', elenaProfile.days, today)).toBeNull();
 
-    // Loading on the next day clears stale checkpoint
     const tomorrow = new Date(2026, 11, 8, 9, 0, 0);
-    expect(loadSameDayCheckpoint(program.days, tomorrow)).toBeNull();
+    expect(loadSameDayCheckpoint('elena', elenaProfile.days, tomorrow)).toBeNull();
 
-    // Saving yesterday and loading today returns null
-    saveCheckpoint({ cursor, remainingSec: 30, elapsedSec: 120 }, yesterday);
-    expect(loadSameDayCheckpoint(program.days, today)).toBeNull();
+    saveCheckpoint('elena', { cursor, remainingSec: 30, elapsedSec: 120 }, yesterday);
+    expect(loadSameDayCheckpoint('elena', elenaProfile.days, today)).toBeNull();
 
-    // Legacy side_1 checkpoint is rejected cleanly
     window.localStorage.setItem(
-      'ghf_active_session',
+      'ghf_profile_elena_active_session',
       JSON.stringify({
         cursor: { ...cursor, side: 'side_1' },
         remainingSec: 20,
@@ -229,8 +227,8 @@ describe('storage rotation and same-day checkpoint recovery', () => {
         savedDate: '2026-12-07',
       })
     );
-    expect(loadSameDayCheckpoint(program.days, today)).toBeNull();
+    expect(loadSameDayCheckpoint('elena', elenaProfile.days, today)).toBeNull();
 
-    clearCheckpoint();
+    clearCheckpoint('elena');
   });
 });

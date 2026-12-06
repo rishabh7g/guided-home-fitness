@@ -1,22 +1,32 @@
+import { useCallback, useEffect, useState } from 'react';
 import { WatchVideoModal } from './components/WatchVideoModal';
-import workoutsJson from './data/workouts.json';
 import { useWorkoutSession } from './hooks/useWorkoutSession';
 import { ActiveExerciseScreen } from './screens/ActiveExerciseScreen';
 import { CompleteScreen } from './screens/CompleteScreen';
 import { GetReadyScreen } from './screens/GetReadyScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { ProfileSelectScreen } from './screens/ProfileSelectScreen';
 import { RestScreen } from './screens/RestScreen';
-import type { WorkoutProgram } from './types/workout';
+import { getProfile, listProfiles } from './services/profileRepository';
+import {
+  consumeUrlProfileParam,
+  getSavedProfileId,
+  setSavedProfileId,
+} from './services/storage';
+import type { WorkoutProfile, WorkoutProfileSummary } from './types/workout';
 
-const program = workoutsJson as WorkoutProgram;
+interface WorkoutPlayerProps {
+  profile: WorkoutProfile;
+  onSwitchProfile: () => void;
+}
 
-export function App() {
-  const session = useWorkoutSession(program);
+function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
+  const session = useWorkoutSession(profile);
 
   if (!session.cursor || !session.currentExercise || !session.currentStep) {
     return (
       <HomeScreen
-        programName={program.programName}
+        profile={profile}
         scheduledDay={session.scheduledDay}
         nextOtherDay={session.nextQueuedDay}
         checkpoint={session.checkpoint}
@@ -24,6 +34,7 @@ export function App() {
         onContinue={session.continueWorkout}
         onStartOver={session.startOver}
         onSwitchDay={session.switchScheduledDay}
+        onSwitchProfile={onSwitchProfile}
       />
     );
   }
@@ -97,6 +108,114 @@ export function App() {
         />
       )}
     </>
+  );
+}
+
+export function App() {
+  const [profiles, setProfiles] = useState<WorkoutProfileSummary[] | null>(null);
+  const [activeProfileId, setActiveProfileId] = useState<string | null>(null);
+  const [activeProfile, setActiveProfile] = useState<WorkoutProfile | null>(null);
+  const [isPickingProfile, setIsPickingProfile] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+
+  const loadIndex = useCallback(async () => {
+    setLoadError(null);
+    try {
+      const list = await listProfiles();
+      setProfiles(list);
+      const validIds = list.map((p) => p.id);
+      const urlSelected = consumeUrlProfileParam(validIds);
+      const saved = getSavedProfileId();
+      const resolvedId = urlSelected ?? (saved && validIds.includes(saved) ? saved : null);
+      setActiveProfileId(resolvedId);
+      setIsPickingProfile(!resolvedId);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'Unable to load profiles');
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadIndex();
+  }, [loadIndex]);
+
+  useEffect(() => {
+    if (!activeProfileId || isPickingProfile) return;
+    if (activeProfile?.id === activeProfileId) return;
+
+    let cancelled = false;
+    setLoadError(null);
+
+    getProfile(activeProfileId)
+      .then((loaded) => {
+        if (!cancelled) {
+          setActiveProfile(loaded);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setLoadError(err instanceof Error ? err.message : 'Unable to load workout profile');
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeProfile?.id, activeProfileId, isPickingProfile]);
+
+  const handleSelectProfile = useCallback((profileId: string) => {
+    setSavedProfileId(profileId);
+    setActiveProfileId(profileId);
+    setIsPickingProfile(false);
+  }, []);
+
+  const handleSwitchProfile = useCallback(() => {
+    setIsPickingProfile(true);
+  }, []);
+
+  if (loadError) {
+    return (
+      <div className="w-full h-[100dvh] bg-[#F8FAF9] text-slate-900 flex items-center justify-center p-6">
+        <div className="max-w-sm w-full bg-white rounded-3xl border border-slate-200 p-6 text-center flex flex-col gap-4 shadow-sm">
+          <h1 className="text-2xl font-extrabold">Unable to Load Workouts</h1>
+          <p className="text-base text-slate-600">{loadError}</p>
+          <button
+            type="button"
+            onClick={() => void loadIndex()}
+            className="w-full min-h-[60px] rounded-2xl bg-teal-700 text-white font-bold text-lg"
+          >
+            Try Again
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!profiles) {
+    return (
+      <div className="w-full h-[100dvh] bg-[#F8FAF9] text-slate-700 flex items-center justify-center">
+        <p className="text-lg font-semibold">Loading workouts…</p>
+      </div>
+    );
+  }
+
+  if (isPickingProfile || !activeProfileId) {
+    return <ProfileSelectScreen profiles={profiles} onSelectProfile={handleSelectProfile} />;
+  }
+
+  if (!activeProfile || activeProfile.id !== activeProfileId) {
+    return (
+      <div className="w-full h-[100dvh] bg-[#F8FAF9] text-slate-700 flex items-center justify-center">
+        <p className="text-lg font-semibold">Opening profile…</p>
+      </div>
+    );
+  }
+
+  return (
+    <WorkoutPlayer
+      key={activeProfile.id}
+      profile={activeProfile}
+      onSwitchProfile={handleSwitchProfile}
+    />
   );
 }
 

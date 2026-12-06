@@ -2,10 +2,17 @@ import type { SessionCursor } from '../engine/sessionMachine';
 import type { WorkoutDay } from '../types/workout';
 
 const KEYS = {
-  NEXT_DAY_ID: 'ghf_next_day_id',
-  ACTIVE_SESSION: 'ghf_active_session',
+  ACTIVE_PROFILE_ID: 'ghf_active_profile_id',
   VOICE_MUTED: 'ghf_voice_muted',
 } as const;
+
+function nextDayKey(profileId: string): string {
+  return `ghf_profile_${profileId}_next_day_id`;
+}
+
+function activeSessionKey(profileId: string): string {
+  return `ghf_profile_${profileId}_active_session`;
+}
 
 export interface ActiveSessionCheckpoint {
   cursor: SessionCursor;
@@ -45,47 +52,92 @@ function safeRemoveItem(key: string): void {
   }
 }
 
-export function getScheduledDayId(days: WorkoutDay[]): string {
-  const stored = safeGetItem(KEYS.NEXT_DAY_ID);
+export function getSavedProfileId(): string | null {
+  return safeGetItem(KEYS.ACTIVE_PROFILE_ID);
+}
+
+export function setSavedProfileId(profileId: string | null): void {
+  if (profileId) {
+    safeSetItem(KEYS.ACTIVE_PROFILE_ID, profileId);
+  } else {
+    safeRemoveItem(KEYS.ACTIVE_PROFILE_ID);
+  }
+}
+
+/**
+ * Checks for `?profile=<id>` on initial launch, validates against known profiles,
+ * persists it, and cleans the URL parameter so reloads stay clean.
+ */
+export function consumeUrlProfileParam(validIds: string[]): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const url = new URL(window.location.href);
+    const param = url.searchParams.get('profile');
+    if (!param) return null;
+
+    const normalized = param.trim().toLowerCase();
+    const matched = validIds.find((id) => id.toLowerCase() === normalized) ?? null;
+
+    url.searchParams.delete('profile');
+    const cleanUrl = `${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState(null, '', cleanUrl);
+
+    if (matched) {
+      setSavedProfileId(matched);
+    }
+    return matched;
+  } catch {
+    return null;
+  }
+}
+
+export function getScheduledDayId(profileId: string, days: WorkoutDay[]): string {
+  const stored = safeGetItem(nextDayKey(profileId));
   if (stored && days.some((d) => d.id === stored)) {
     return stored;
   }
   return days[0]?.id ?? 'day_1';
 }
 
-export function setScheduledDayId(dayId: string): void {
-  safeSetItem(KEYS.NEXT_DAY_ID, dayId);
+export function setScheduledDayId(profileId: string, dayId: string): void {
+  safeSetItem(nextDayKey(profileId), dayId);
 }
 
-export function rotateToNextDay(days: WorkoutDay[], completedDayId: string): string {
+export function rotateToNextDay(
+  profileId: string,
+  days: WorkoutDay[],
+  completedDayId: string
+): string {
   if (days.length === 0) return completedDayId;
   const idx = days.findIndex((d) => d.id === completedDayId);
   const nextIndex = idx === -1 ? 0 : (idx + 1) % days.length;
   const nextId = days[nextIndex].id;
-  setScheduledDayId(nextId);
+  setScheduledDayId(profileId, nextId);
   return nextId;
 }
 
 export function saveCheckpoint(
+  profileId: string,
   checkpoint: Omit<ActiveSessionCheckpoint, 'savedDate'>,
   date: Date = new Date()
 ): void {
   if (checkpoint.cursor.stage === 'complete') {
-    clearCheckpoint();
+    clearCheckpoint(profileId);
     return;
   }
   const payload: ActiveSessionCheckpoint = {
     ...checkpoint,
     savedDate: getLocalDateKey(date),
   };
-  safeSetItem(KEYS.ACTIVE_SESSION, JSON.stringify(payload));
+  safeSetItem(activeSessionKey(profileId), JSON.stringify(payload));
 }
 
 export function loadSameDayCheckpoint(
+  profileId: string,
   days: WorkoutDay[],
   date: Date = new Date()
 ): ActiveSessionCheckpoint | null {
-  const raw = safeGetItem(KEYS.ACTIVE_SESSION);
+  const raw = safeGetItem(activeSessionKey(profileId));
   if (!raw) return null;
 
   try {
@@ -103,19 +155,19 @@ export function loadSameDayCheckpoint(
       parsed.cursor.exerciseIndex < 0 ||
       parsed.cursor.exerciseIndex >= validDay.exercises.length
     ) {
-      clearCheckpoint();
+      clearCheckpoint(profileId);
       return null;
     }
 
     return parsed;
   } catch {
-    clearCheckpoint();
+    clearCheckpoint(profileId);
     return null;
   }
 }
 
-export function clearCheckpoint(): void {
-  safeRemoveItem(KEYS.ACTIVE_SESSION);
+export function clearCheckpoint(profileId: string): void {
+  safeRemoveItem(activeSessionKey(profileId));
 }
 
 export function getSavedMuted(): boolean {
