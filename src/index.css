@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #f8faf9;
+    color: #0f172a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+}
+
+@keyframes breatheCircle {
+  0%,
+  100% {
+    transform: scale(0.72);
+    opacity: 0.78;
+  }
+  40% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes pulseRing {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.03);
+    opacity: 0.85;
+  }
+}
+
+.animate-breathe {
+  animation: breatheCircle 10s ease-in-out infinite;
+}
+
+.animate-final-pulse {
+  animation: pulseRing 0.9s ease-in-out infinite;
+}

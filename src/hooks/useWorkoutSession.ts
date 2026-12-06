@@ -1,0 +1,417 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  advanceCursor,
+  createInitialCursor,
+  getCurrentExercise,
+  getCurrentStep,
+  getStageDurationSec,
+  getUpNextPreview,
+  stepBackCursor,
+  type SessionCursor,
+  type UpNextPreview,
+} from '../engine/sessionMachine';
+import {
+  cancelSpeech,
+  isMuted as getAudioMuted,
+  playTickBeep,
+  playTransitionChime,
+  setMuted as setAudioMuted,
+  speak,
+  unlockAudio,
+} from '../services/audio';
+import {
+  clearCheckpoint,
+  getScheduledDayId,
+  loadSameDayCheckpoint,
+  rotateToNextDay,
+  saveCheckpoint,
+  setScheduledDayId,
+  type ActiveSessionCheckpoint,
+} from '../services/storage';
+import { acquireWakeLock, releaseWakeLock } from '../services/wakeLock';
+import type { ExerciseItem, ExerciseStep, WorkoutDay, WorkoutProgram } from '../types/workout';
+import { useAccurateTimer } from './useAccurateTimer';
+
+export interface WorkoutSessionController {
+  days: WorkoutDay[];
+  scheduledDay: WorkoutDay;
+  activeDay: WorkoutDay;
+  cursor: SessionCursor | null;
+  currentExercise: ExerciseItem | null;
+  currentStep: ExerciseStep | null;
+  upNextPreview: UpNextPreview | null;
+  checkpoint: ActiveSessionCheckpoint | null;
+  remainingSec: number;
+  totalSec: number;
+  isTimerRunning: boolean;
+  isTimedStage: boolean;
+  elapsedSec: number;
+  isMuted: boolean;
+  isVideoOpen: boolean;
+  nextQueuedDay: WorkoutDay;
+  startWorkout: () => void;
+  continueWorkout: () => void;
+  startOver: () => void;
+  switchScheduledDay: () => void;
+  completeRepStep: () => void;
+  skipBufferOrRest: () => void;
+  addRestSeconds: (sec?: number) => void;
+  togglePause: () => void;
+  stepBack: () => void;
+  backToHome: () => void;
+  openVideoModal: () => void;
+  closeVideoModal: () => void;
+  toggleMute: () => void;
+}
+
+export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionController {
+  const days = program.days;
+
+  const [scheduledDayId, setScheduledDayIdState] = useState<string>(() => getScheduledDayId(days));
+  const [checkpoint, setCheckpoint] = useState<ActiveSessionCheckpoint | null>(() =>
+    loadSameDayCheckpoint(days)
+  );
+  const [cursor, setCursor] = useState<SessionCursor | null>(null);
+  const [elapsedSec, setElapsedSec] = useState(0);
+  const [muted, setMutedState] = useState<boolean>(() => getAudioMuted());
+  const [isVideoOpen, setIsVideoOpen] = useState(false);
+
+  const cursorRef = useRef<SessionCursor | null>(cursor);
+  cursorRef.current = cursor;
+  const elapsedSecRef = useRef(elapsedSec);
+  elapsedSecRef.current = elapsedSec;
+  const wasRunningBeforeVideoRef = useRef(false);
+  const stageTotalDurationRef = useRef<number>(0);
+
+  const scheduledDay = useMemo(
+    () => days.find((d) => d.id === scheduledDayId) ?? days[0],
+    [days, scheduledDayId]
+  );
+
+  const activeDay = useMemo(() => {
+    if (!cursor) return scheduledDay;
+    return days.find((d) => d.id === cursor.dayId) ?? scheduledDay;
+  }, [cursor, days, scheduledDay]);
+
+  const activeDayRef = useRef(activeDay);
+  activeDayRef.current = activeDay;
+
+  const announceStage = useCallback((day: WorkoutDay, nextCursor: SessionCursor, isResuming = false) => {
+    if (nextCursor.stage === 'complete') {
+      playTransitionChime(true);
+      speak('Workout complete! Wonderful job today.', true);
+      return;
+    }
+
+    const exercise = getCurrentExercise(day, nextCursor);
+    const step = getCurrentStep(day, nextCursor);
+    const spokenName = step.label ? step.label.replace(/^Part \d+:\s*/i, '') : exercise.name;
+
+    if (nextCursor.stage === 'get_ready') {
+      const sideHint = step.perSide ? ', first side' : '';
+      speak(`Get ready for ${spokenName}${sideHint}`, true);
+      return;
+    }
+
+    if (nextCursor.stage === 'switch_side') {
+      playTransitionChime(false);
+      speak('Switch sides', true);
+      return;
+    }
+
+    if (nextCursor.stage === 'rest') {
+      playTransitionChime(false);
+      const duration = getStageDurationSec(day, nextCursor) ?? exercise.restSec;
+      speak(`Rest for ${duration} seconds`, true);
+      return;
+    }
+
+    if (nextCursor.stage === 'active') {
+      if (step.type === 'time') {
+        if (isResuming) return;
+        speak(nextCursor.side === 'side_2' ? 'Start second side!' : 'Start!', true);
+      } else {
+        const target = step.repsLabel ? `. ${step.repsLabel}` : '';
+        speak(`${spokenName}${target}`, true);
+      }
+    }
+  }, []);
+
+  const handleTimerSecondTick = useCallback((wholeSec: number) => {
+    const cur = cursorRef.current;
+    if (!cur) return;
+    const day = activeDayRef.current;
+
+    if (wholeSec >= 1 && wholeSec <= 3) {
+      playTickBeep();
+    }
+
+    if (cur.stage === 'active') {
+      const total = stageTotalDurationRef.current;
+      if (total >= 30 && wholeSec === Math.floor(total / 2)) {
+        speak('Halfway', false);
+      }
+    }
+
+    if (cur.stage === 'rest' && wholeSec === 10 && stageTotalDurationRef.current >= 20) {
+      const preview = getUpNextPreview(day, cur);
+      if (preview) {
+        const positionNote = preview.isPositionChange ? ` on the ${preview.exercise.position}` : '';
+        speak(`10 seconds left. Next up: ${preview.exercise.name}${positionNote}`, false);
+      } else {
+        speak('10 seconds left', false);
+      }
+    }
+  }, []);
+
+  const timerRef = useRef<ReturnType<typeof useAccurateTimer> | null>(null);
+
+  const transitionToCursor = useCallback(
+    (day: WorkoutDay, nextCursor: SessionCursor, overrideDurationSec?: number | null) => {
+      setCursor(nextCursor);
+      cursorRef.current = nextCursor;
+
+      if (nextCursor.stage === 'complete') {
+        timerRef.current?.stop();
+        releaseWakeLock();
+        clearCheckpoint();
+        setCheckpoint(null);
+        const nextId = rotateToNextDay(days, day.id);
+        setScheduledDayIdState(nextId);
+        announceStage(day, nextCursor);
+        return;
+      }
+
+      const stageDuration = getStageDurationSec(day, nextCursor);
+      const startDuration =
+        typeof overrideDurationSec === 'number' && overrideDurationSec > 0
+          ? overrideDurationSec
+          : stageDuration;
+
+      if (startDuration !== null && startDuration > 0) {
+        stageTotalDurationRef.current = stageDuration ?? startDuration;
+        timerRef.current?.start(startDuration);
+      } else {
+        stageTotalDurationRef.current = 0;
+        timerRef.current?.stop();
+      }
+
+      saveCheckpoint({
+        cursor: nextCursor,
+        remainingSec: startDuration,
+        elapsedSec: elapsedSecRef.current,
+      });
+
+      announceStage(day, nextCursor, overrideDurationSec !== undefined);
+    },
+    [announceStage, days]
+  );
+
+  const handleTimerComplete = useCallback(() => {
+    const cur = cursorRef.current;
+    if (!cur) return;
+    const day = activeDayRef.current;
+    const next = advanceCursor(day, cur);
+    transitionToCursor(day, next);
+  }, [transitionToCursor]);
+
+  const timer = useAccurateTimer({
+    onSecondTick: handleTimerSecondTick,
+    onComplete: handleTimerComplete,
+  });
+  timerRef.current = timer;
+
+  const isTimedStage = cursor ? getStageDurationSec(activeDay, cursor) !== null : false;
+
+  // Elapsed active-workout duration counter (pauses during video modal or manual timer pause)
+  useEffect(() => {
+    if (!cursor || cursor.stage === 'complete') return;
+    if (isVideoOpen) return;
+    if (isTimedStage && !timer.isRunning) return;
+
+    const id = window.setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [cursor, isTimedStage, isVideoOpen, timer.isRunning]);
+
+  // Persist remaining seconds & elapsed time periodically and on pause
+  useEffect(() => {
+    if (!cursor || cursor.stage === 'complete') return;
+    const stageDur = getStageDurationSec(activeDay, cursor);
+    saveCheckpoint({
+      cursor,
+      remainingSec: stageDur !== null ? timer.remainingSec : null,
+      elapsedSec,
+    });
+  }, [activeDay, cursor, elapsedSec, timer.isRunning, timer.remainingSec]);
+
+  useEffect(() => {
+    return () => {
+      releaseWakeLock();
+    };
+  }, []);
+
+  const startWorkout = useCallback(() => {
+    unlockAudio();
+    acquireWakeLock();
+    setElapsedSec(0);
+    elapsedSecRef.current = 0;
+    const initial = createInitialCursor(scheduledDay);
+    transitionToCursor(scheduledDay, initial);
+  }, [scheduledDay, transitionToCursor]);
+
+  const continueWorkout = useCallback(() => {
+    if (!checkpoint) {
+      startWorkout();
+      return;
+    }
+    unlockAudio();
+    acquireWakeLock();
+    const targetDay = days.find((d) => d.id === checkpoint.cursor.dayId) ?? scheduledDay;
+    setElapsedSec(checkpoint.elapsedSec ?? 0);
+    elapsedSecRef.current = checkpoint.elapsedSec ?? 0;
+    transitionToCursor(targetDay, checkpoint.cursor, checkpoint.remainingSec);
+  }, [checkpoint, days, scheduledDay, startWorkout, transitionToCursor]);
+
+  const startOver = useCallback(() => {
+    clearCheckpoint();
+    setCheckpoint(null);
+    startWorkout();
+  }, [startWorkout]);
+
+  const switchScheduledDay = useCallback(() => {
+    if (days.length < 2) return;
+    const idx = days.findIndex((d) => d.id === scheduledDay.id);
+    const nextDay = days[(idx + 1) % days.length];
+    setScheduledDayId(nextDay.id);
+    setScheduledDayIdState(nextDay.id);
+    clearCheckpoint();
+    setCheckpoint(null);
+  }, [days, scheduledDay.id]);
+
+  const completeRepStep = useCallback(() => {
+    unlockAudio();
+    const cur = cursorRef.current;
+    if (!cur) return;
+    const next = advanceCursor(activeDay, cur);
+    transitionToCursor(activeDay, next);
+  }, [activeDay, transitionToCursor]);
+
+  const skipBufferOrRest = useCallback(() => {
+    unlockAudio();
+    const cur = cursorRef.current;
+    if (!cur) return;
+    cancelSpeech();
+    const next = advanceCursor(activeDay, cur);
+    transitionToCursor(activeDay, next);
+  }, [activeDay, transitionToCursor]);
+
+  const addRestSeconds = useCallback(
+    (sec = 15) => {
+      unlockAudio();
+      timer.addSeconds(sec);
+    },
+    [timer]
+  );
+
+  const togglePause = useCallback(() => {
+    unlockAudio();
+    if (timer.isRunning) {
+      timer.pause();
+      cancelSpeech();
+    } else {
+      timer.resume();
+    }
+  }, [timer]);
+
+  const stepBack = useCallback(() => {
+    unlockAudio();
+    const cur = cursorRef.current;
+    if (!cur) return;
+    cancelSpeech();
+    const prev = stepBackCursor(activeDay, cur);
+    if (!prev) {
+      timer.stop();
+      releaseWakeLock();
+      clearCheckpoint();
+      setCheckpoint(null);
+      setCursor(null);
+      return;
+    }
+    transitionToCursor(activeDay, prev);
+  }, [activeDay, days, timer, transitionToCursor]);
+
+  const backToHome = useCallback(() => {
+    cancelSpeech();
+    timer.stop();
+    releaseWakeLock();
+    setIsVideoOpen(false);
+    setCursor(null);
+    setCheckpoint(loadSameDayCheckpoint(days));
+  }, [days, timer]);
+
+  const openVideoModal = useCallback(() => {
+    wasRunningBeforeVideoRef.current = timer.isRunning;
+    if (timer.isRunning) {
+      timer.pause();
+    }
+    cancelSpeech();
+    setIsVideoOpen(true);
+  }, [timer]);
+
+  const closeVideoModal = useCallback(() => {
+    setIsVideoOpen(false);
+    if (wasRunningBeforeVideoRef.current) {
+      timer.resume();
+    }
+    wasRunningBeforeVideoRef.current = false;
+  }, [timer]);
+
+  const toggleMute = useCallback(() => {
+    const nextMuted = !muted;
+    setAudioMuted(nextMuted);
+    setMutedState(nextMuted);
+  }, [muted]);
+
+  const currentExercise = cursor ? getCurrentExercise(activeDay, cursor) : null;
+  const currentStep = cursor ? getCurrentStep(activeDay, cursor) : null;
+  const upNextPreview = cursor ? getUpNextPreview(activeDay, cursor) : null;
+
+  const nextQueuedDay = useMemo(() => {
+    const idx = days.findIndex((d) => d.id === scheduledDay.id);
+    return days[(idx + 1) % days.length] ?? days[0];
+  }, [days, scheduledDay.id]);
+
+  return {
+    days,
+    scheduledDay,
+    activeDay,
+    cursor,
+    currentExercise,
+    currentStep,
+    upNextPreview,
+    checkpoint,
+    remainingSec: timer.remainingSec,
+    totalSec: timer.totalSec,
+    isTimerRunning: timer.isRunning,
+    isTimedStage,
+    elapsedSec,
+    isMuted: muted,
+    isVideoOpen,
+    nextQueuedDay,
+    startWorkout,
+    continueWorkout,
+    startOver,
+    switchScheduledDay,
+    completeRepStep,
+    skipBufferOrRest,
+    addRestSeconds,
+    togglePause,
+    stepBack,
+    backToHome,
+    openVideoModal,
+    closeVideoModal,
+    toggleMute,
+  };
+}
