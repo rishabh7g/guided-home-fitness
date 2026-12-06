@@ -58,16 +58,7 @@ describe('Guided Home Fitness UI flows', () => {
     expect(screen.getByText(/Connect to internet to watch video/i)).toBeInTheDocument();
   });
 
-  it('switches between Day 1 and Day 2 on the Home screen', () => {
-    render(<App />);
-    expect(screen.getByText(/Today's Workout: Day 1/i)).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Switch to Day 2/i }));
-    expect(screen.getByText(/Today's Workout: Day 2/i)).toBeInTheDocument();
-    expect(screen.getByText(/Posture, Side Glutes & Core/i)).toBeInTheDocument();
-  });
-
-  it('offers Continue Workout when a same-day checkpoint exists and rotates Day 1 <-> Day 2', () => {
+  it('offers Continue Workout for timed same-day checkpoints and restores remaining time', () => {
     const today = new Date();
     const yyyy = today.getFullYear();
     const mm = String(today.getMonth() + 1).padStart(2, '0');
@@ -84,7 +75,7 @@ describe('Guided Home Fitness UI flows', () => {
           side: 'both',
           stage: 'active',
         },
-        remainingSec: null,
+        remainingSec: 30,
         elapsedSec: 240,
         savedDate: `${yyyy}-${mm}-${dd}`,
       })
@@ -94,9 +85,20 @@ describe('Guided Home Fitness UI flows', () => {
     expect(screen.getByRole('button', { name: /Continue Workout/i })).toBeInTheDocument();
     expect(screen.getByText(/Paused at Exercise 3 of 7/i)).toBeInTheDocument();
 
-    // Continue -> lands directly on Chair Sit-to-Stand
+    // Continue -> lands directly on timed Chair Sit-to-Stand with 30s left
     fireEvent.click(screen.getByRole('button', { name: /Continue Workout/i }));
     expect(screen.getByText('Chair Sit-to-Stand')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Done/i })).toBeInTheDocument();
+    expect(screen.getByText('40 Seconds (Slow Pace)')).toBeInTheDocument();
+    expect(screen.getByText('30')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pause/i })).toBeInTheDocument();
+  });
+
+  it('switches between Day 1 and Day 2 on the Home screen', () => {
+    render(<App />);
+    expect(screen.getByText(/Today's Workout: Day 1/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Switch to Day 2/i }));
+    expect(screen.getByText(/Today's Workout: Day 2/i)).toBeInTheDocument();
+    expect(screen.getByText(/Posture, Side Glutes & Core/i)).toBeInTheDocument();
   });
 });

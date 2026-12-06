@@ -6,6 +6,7 @@ export interface ExerciseStep {
   label?: string;
   type: 'time' | 'reps';
   durationSec?: number;
+  targetHint?: string;
   repsLabel?: string;
   perSide?: boolean;
   switchBufferSec?: number;

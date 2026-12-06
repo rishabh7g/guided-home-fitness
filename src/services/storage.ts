@@ -98,6 +98,7 @@ export function loadSameDayCheckpoint(
       parsed.savedDate !== today ||
       !parsed.cursor ||
       parsed.cursor.stage === 'complete' ||
+      !['both', 'left', 'right'].includes(parsed.cursor.side) ||
       !validDay ||
       parsed.cursor.exerciseIndex < 0 ||
       parsed.cursor.exerciseIndex >= validDay.exercises.length

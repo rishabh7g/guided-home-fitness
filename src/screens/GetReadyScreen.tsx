@@ -31,7 +31,7 @@ export function GetReadyScreen({
   onSkip,
 }: GetReadyScreenProps) {
   const isSwitchSide = cursor.stage === 'switch_side';
-  const bannerLabel = isSwitchSide ? 'Switch Sides' : 'Get Ready';
+  const bannerLabel = isSwitchSide ? 'Switch to Right Side' : 'Get Ready';
   const displayName = step.label ? step.label.replace(/^Part \d+:\s*/i, '') : exercise.name;
 
   return (
@@ -45,7 +45,7 @@ export function GetReadyScreen({
       />
 
       <div className="text-center py-1 shrink-0">
-        <span className="inline-block px-4 py-1 rounded-full bg-teal-700 text-white text-sm font-extrabold uppercase tracking-wider mb-1.5">
+        <span className="inline-block whitespace-nowrap px-4 py-1 rounded-full bg-teal-700 text-white text-sm font-extrabold uppercase tracking-wider mb-1.5">
           {bannerLabel}
         </span>
         <h1 className="text-[24px] sm:text-[26px] font-extrabold leading-tight text-slate-900">
@@ -53,7 +53,7 @@ export function GetReadyScreen({
         </h1>
         {step.perSide && (
           <p className="text-base font-bold text-teal-800 mt-0.5">
-            {isSwitchSide ? 'Prepare Second Side' : 'First Side'}
+            {isSwitchSide ? 'Prepare Right Side' : 'Left Side First'}
           </p>
         )}
       </div>

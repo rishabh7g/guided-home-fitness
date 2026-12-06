@@ -24,7 +24,7 @@ import { extractYouTubeId } from '../utils/assets';
 const program = workoutsJson as WorkoutProgram;
 
 describe('workouts.json schema & exercise assets', () => {
-  it('validates all days, steps, YouTube URLs, and verifies all referenced images exist in public/', () => {
+  it('validates all days are 100% time-based, valid YouTube URLs, and all images exist in public/', () => {
     expect(program.days).toHaveLength(2);
 
     for (const day of program.days) {
@@ -35,11 +35,8 @@ describe('workouts.json schema & exercise assets', () => {
         expect(ex.steps.length).toBeGreaterThanOrEqual(1);
 
         for (const step of ex.steps) {
-          if (step.type === 'time') {
-            expect(step.durationSec).toBeGreaterThan(0);
-          } else {
-            expect(step.repsLabel).toBeTruthy();
-          }
+          expect(step.type).toBe('time');
+          expect(step.durationSec).toBeGreaterThan(0);
         }
 
         for (const imgPath of ex.images) {
@@ -56,13 +53,13 @@ describe('workouts.json schema & exercise assets', () => {
 });
 
 describe('sessionMachine state transitions', () => {
-  it('walks Day 1 completely, including compound #5, bilateral stretch #6, and final #7 direct completion', () => {
+  it('walks Day 1 completely with Left/Right bilateral flow, compound #5, and final #7 direct completion', () => {
     const day1 = program.days[0];
     let cursor = createInitialCursor(day1);
     const trace: string[] = [];
 
     let guard = 0;
-    while (cursor.stage !== 'complete' && guard < 200) {
+    while (cursor.stage !== 'complete' && guard < 250) {
       guard += 1;
       const ex = getCurrentExercise(day1, cursor);
       const step = getCurrentStep(day1, cursor);
@@ -74,38 +71,58 @@ describe('sessionMachine state transitions', () => {
     }
 
     expect(cursor.stage).toBe('complete');
-    expect(guard).toBeLessThan(200);
+    expect(guard).toBeLessThan(250);
 
-    // Compound exercise d1_5: 2 sets of (Reps -> Get Ready -> 15s Side 1 -> 5s Switch -> 15s Side 2 -> 90s Rest)
+    // Standing Glute Kickbacks d1_4: 2 sets of 20s Left -> 5s switch -> 20s Right -> 90s Rest
+    const d1_4_Trace = trace.filter((entry) => entry.startsWith('d1_4|'));
+    expect(d1_4_Trace).toEqual([
+      'd1_4|set1|step0|left|get_ready|dur=5|time',
+      'd1_4|set1|step0|left|active|dur=20|time',
+      'd1_4|set1|step0|right|switch_side|dur=5|time',
+      'd1_4|set1|step0|right|active|dur=20|time',
+      'd1_4|set1|step0|right|rest|dur=90|time',
+      'd1_4|set2|step0|left|get_ready|dur=5|time',
+      'd1_4|set2|step0|left|active|dur=20|time',
+      'd1_4|set2|step0|right|switch_side|dur=5|time',
+      'd1_4|set2|step0|right|active|dur=20|time',
+      'd1_4|set2|step0|right|rest|dur=90|time',
+    ]);
+
+    // Compound exercise d1_5: 2 sets of (25s Calf Raises -> 5s Get Ready -> 15s Left -> 5s Switch -> 15s Right -> 90s Rest)
     const d1_5_Trace = trace.filter((entry) => entry.startsWith('d1_5|'));
     expect(d1_5_Trace).toEqual([
-      'd1_5|set1|step0|both|active|dur=null|reps',
-      'd1_5|set1|step1|side_1|get_ready|dur=5|time',
-      'd1_5|set1|step1|side_1|active|dur=15|time',
-      'd1_5|set1|step1|side_2|switch_side|dur=5|time',
-      'd1_5|set1|step1|side_2|active|dur=15|time',
-      'd1_5|set1|step1|side_2|rest|dur=90|time',
-      'd1_5|set2|step0|both|active|dur=null|reps',
-      'd1_5|set2|step1|side_1|get_ready|dur=5|time',
-      'd1_5|set2|step1|side_1|active|dur=15|time',
-      'd1_5|set2|step1|side_2|switch_side|dur=5|time',
-      'd1_5|set2|step1|side_2|active|dur=15|time',
-      'd1_5|set2|step1|side_2|rest|dur=90|time',
+      'd1_5|set1|step0|both|get_ready|dur=5|time',
+      'd1_5|set1|step0|both|active|dur=25|time',
+      'd1_5|set1|step1|left|get_ready|dur=5|time',
+      'd1_5|set1|step1|left|active|dur=15|time',
+      'd1_5|set1|step1|right|switch_side|dur=5|time',
+      'd1_5|set1|step1|right|active|dur=15|time',
+      'd1_5|set1|step1|right|rest|dur=90|time',
+      'd1_5|set2|step0|both|get_ready|dur=5|time',
+      'd1_5|set2|step0|both|active|dur=25|time',
+      'd1_5|set2|step1|left|get_ready|dur=5|time',
+      'd1_5|set2|step1|left|active|dur=15|time',
+      'd1_5|set2|step1|right|switch_side|dur=5|time',
+      'd1_5|set2|step1|right|active|dur=15|time',
+      'd1_5|set2|step1|right|rest|dur=90|time',
     ]);
 
-    // Bilateral stretch d1_6: 5s Get Ready -> 25s Side 1 -> 5s Switch -> 25s Side 2 -> 15s Rest
+    // Bilateral stretch d1_6: 5s Get Ready -> 25s Left -> 5s Switch -> 25s Right -> 15s Rest
     const d1_6_Trace = trace.filter((entry) => entry.startsWith('d1_6|'));
     expect(d1_6_Trace).toEqual([
-      'd1_6|set1|step0|side_1|get_ready|dur=5|time',
-      'd1_6|set1|step0|side_1|active|dur=25|time',
-      'd1_6|set1|step0|side_2|switch_side|dur=5|time',
-      'd1_6|set1|step0|side_2|active|dur=25|time',
-      'd1_6|set1|step0|side_2|rest|dur=15|time',
+      'd1_6|set1|step0|left|get_ready|dur=5|time',
+      'd1_6|set1|step0|left|active|dur=25|time',
+      'd1_6|set1|step0|right|switch_side|dur=5|time',
+      'd1_6|set1|step0|right|active|dur=25|time',
+      'd1_6|set1|step0|right|rest|dur=15|time',
     ]);
 
-    // Final breathing d1_7 has no rest stage after it
+    // Final breathing d1_7 is timed 60s and finishes directly without rest
     const d1_7_Trace = trace.filter((entry) => entry.startsWith('d1_7|'));
-    expect(d1_7_Trace).toEqual(['d1_7|set1|step0|both|active|dur=null|reps']);
+    expect(d1_7_Trace).toEqual([
+      'd1_7|set1|step0|both|get_ready|dur=5|time',
+      'd1_7|set1|step0|both|active|dur=60|time',
+    ]);
   });
 
   it('walks Day 2 completely including Firm Bed position transition preview during rest', () => {
@@ -114,7 +131,7 @@ describe('sessionMachine state transitions', () => {
     let sawMoveToFirmBedPreview = false;
 
     let guard = 0;
-    while (cursor.stage !== 'complete' && guard < 200) {
+    while (cursor.stage !== 'complete' && guard < 250) {
       guard += 1;
       if (cursor.stage === 'rest') {
         const preview = getUpNextPreview(day2, cursor);
@@ -129,7 +146,7 @@ describe('sessionMachine state transitions', () => {
     expect(sawMoveToFirmBedPreview).toBe(true);
   });
 
-  it('stepBackCursor rewinds cleanly across stages without infinite loops and returns null at start', () => {
+  it('stepBackCursor rewinds cleanly across Left/Right and timed stages and returns null at start', () => {
     const day1 = program.days[0];
     let cursor = createInitialCursor(day1);
 
@@ -146,7 +163,7 @@ describe('sessionMachine state transitions', () => {
     expect(rewoundFromRest?.exerciseIndex).toBe(0);
     expect(rewoundFromRest?.stage).toBe('get_ready');
 
-    // Test stepping back during switch_side / side_2 in d1_6
+    // Test stepping back during switch_side / right in d1_6 -> returns to Left active
     let stretchCursor = createInitialCursor(day1);
     while (
       !(
@@ -156,9 +173,9 @@ describe('sessionMachine state transitions', () => {
     ) {
       stretchCursor = advanceCursor(day1, stretchCursor);
     }
-    const backToSide1 = stepBackCursor(day1, stretchCursor);
-    expect(backToSide1?.side).toBe('side_1');
-    expect(backToSide1?.stage).toBe('active');
+    const backToLeft = stepBackCursor(day1, stretchCursor);
+    expect(backToLeft?.side).toBe('left');
+    expect(backToLeft?.stage).toBe('active');
   });
 });
 
@@ -178,7 +195,7 @@ describe('storage rotation and same-day checkpoint recovery', () => {
     expect(getScheduledDayId(program.days)).toBe('day_1');
   });
 
-  it('loads same-day checkpoints and discards stale checkpoints from previous days', () => {
+  it('loads same-day checkpoints, discards stale checkpoints, and discards legacy side_1 values', () => {
     const today = new Date(2026, 11, 7, 10, 0, 0);
     const yesterday = new Date(2026, 11, 6, 18, 0, 0);
 
@@ -191,7 +208,7 @@ describe('storage rotation and same-day checkpoint recovery', () => {
       stage: 'active' as const,
     };
 
-    saveCheckpoint({ cursor, remainingSec: null, elapsedSec: 320 }, today);
+    saveCheckpoint({ cursor, remainingSec: 32, elapsedSec: 320 }, today);
     expect(loadSameDayCheckpoint(program.days, today)?.cursor.exerciseIndex).toBe(2);
 
     // Loading on the next day clears stale checkpoint
@@ -199,7 +216,19 @@ describe('storage rotation and same-day checkpoint recovery', () => {
     expect(loadSameDayCheckpoint(program.days, tomorrow)).toBeNull();
 
     // Saving yesterday and loading today returns null
-    saveCheckpoint({ cursor, remainingSec: null, elapsedSec: 120 }, yesterday);
+    saveCheckpoint({ cursor, remainingSec: 30, elapsedSec: 120 }, yesterday);
+    expect(loadSameDayCheckpoint(program.days, today)).toBeNull();
+
+    // Legacy side_1 checkpoint is rejected cleanly
+    window.localStorage.setItem(
+      'ghf_active_session',
+      JSON.stringify({
+        cursor: { ...cursor, side: 'side_1' },
+        remainingSec: 20,
+        elapsedSec: 100,
+        savedDate: '2026-12-07',
+      })
+    );
     expect(loadSameDayCheckpoint(program.days, today)).toBeNull();
 
     clearCheckpoint();

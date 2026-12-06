@@ -1,6 +1,6 @@
 import type { ExerciseItem, ExerciseStep, Phase, WorkoutDay } from '../types/workout';
 
-export type SideState = 'both' | 'side_1' | 'side_2';
+export type SideState = 'both' | 'left' | 'right';
 export type StageState = 'get_ready' | 'active' | 'switch_side' | 'rest' | 'complete';
 
 export interface SessionCursor {
@@ -40,7 +40,7 @@ function enterStep(
   const step = exercise.steps[stepIndex];
   const isTimed = step.type === 'time';
   const getReadySec = exercise.getReadySec ?? 5;
-  const side: SideState = isTimed && step.perSide ? 'side_1' : 'both';
+  const side: SideState = isTimed && step.perSide ? 'left' : 'both';
   const stage: StageState = isTimed && getReadySec > 0 ? 'get_ready' : 'active';
 
   return {
@@ -119,7 +119,7 @@ export function advanceCursor(day: WorkoutDay, cursor: SessionCursor): SessionCu
   if (cursor.stage === 'switch_side') {
     return {
       ...cursor,
-      side: 'side_2',
+      side: 'right',
       stage: 'active',
     };
   }
@@ -129,10 +129,10 @@ export function advanceCursor(day: WorkoutDay, cursor: SessionCursor): SessionCu
   }
 
   // Active stage completed:
-  if (step.type === 'time' && step.perSide && cursor.side === 'side_1') {
+  if (step.type === 'time' && step.perSide && cursor.side === 'left') {
     return {
       ...cursor,
-      side: 'side_2',
+      side: 'right',
       stage: 'switch_side',
     };
   }
@@ -188,10 +188,10 @@ export function stepBackCursor(day: WorkoutDay, cursor: SessionCursor): SessionC
     return enterStep(day, cursor.exerciseIndex, cursor.setIndex, 0);
   }
 
-  if (cursor.stage === 'switch_side' || (cursor.stage === 'active' && cursor.side === 'side_2')) {
+  if (cursor.stage === 'switch_side' || (cursor.stage === 'active' && cursor.side === 'right')) {
     return {
       ...cursor,
-      side: 'side_1',
+      side: 'left',
       stage: 'active',
     };
   }

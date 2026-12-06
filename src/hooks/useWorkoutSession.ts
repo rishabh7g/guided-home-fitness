@@ -108,14 +108,14 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
     const spokenName = step.label ? step.label.replace(/^Part \d+:\s*/i, '') : exercise.name;
 
     if (nextCursor.stage === 'get_ready') {
-      const sideHint = step.perSide ? ', first side' : '';
+      const sideHint = step.perSide ? ', left side' : '';
       speak(`Get ready for ${spokenName}${sideHint}`, true);
       return;
     }
 
     if (nextCursor.stage === 'switch_side') {
       playTransitionChime(false);
-      speak('Switch sides', true);
+      speak('Switch to right side', true);
       return;
     }
 
@@ -129,7 +129,13 @@ export function useWorkoutSession(program: WorkoutProgram): WorkoutSessionContro
     if (nextCursor.stage === 'active') {
       if (step.type === 'time') {
         if (isResuming) return;
-        speak(nextCursor.side === 'side_2' ? 'Start second side!' : 'Start!', true);
+        if (nextCursor.side === 'left') {
+          speak('Start left side!', true);
+        } else if (nextCursor.side === 'right') {
+          speak('Start right side!', true);
+        } else {
+          speak('Start!', true);
+        }
       } else {
         const target = step.repsLabel ? `. ${step.repsLabel}` : '';
         speak(`${spokenName}${target}`, true);

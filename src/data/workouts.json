@@ -51,12 +51,13 @@
           "phase": "main",
           "position": "Chair",
           "sets": 2,
-          "getReadySec": 0,
+          "getReadySec": 5,
           "restSec": 90,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "6–8 Reps"
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Slow Pace"
             }
           ],
           "images": [
@@ -70,13 +71,14 @@
           "phase": "main",
           "position": "Chair-Back",
           "sets": 2,
-          "getReadySec": 0,
+          "getReadySec": 5,
           "restSec": 90,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "8 Reps Each Side",
-              "perSide": true
+              "type": "time",
+              "durationSec": 20,
+              "perSide": true,
+              "switchBufferSec": 5
             }
           ],
           "images": [
@@ -95,8 +97,8 @@
           "steps": [
             {
               "label": "Part 1: Calf Raises",
-              "type": "reps",
-              "repsLabel": "8–10 Calf Raises"
+              "type": "time",
+              "durationSec": 25
             },
             {
               "label": "Part 2: Tandem Balance",
@@ -138,12 +140,12 @@
           "phase": "cooldown",
           "position": "Chair",
           "sets": 1,
-          "getReadySec": 0,
+          "getReadySec": 5,
           "restSec": 0,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "5 Calm Breaths"
+              "type": "time",
+              "durationSec": 60
             }
           ],
           "images": []
@@ -181,12 +183,12 @@
           "phase": "warmup",
           "position": "Chair",
           "sets": 1,
-          "getReadySec": 0,
+          "getReadySec": 5,
           "restSec": 30,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "5–6 Slow Breaths"
+              "type": "time",
+              "durationSec": 60
             }
           ],
           "images": [
@@ -200,12 +202,13 @@
           "phase": "main",
           "position": "Chair",
           "sets": 2,
-          "getReadySec": 0,
+          "getReadySec": 5,
           "restSec": 90,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "8–10 Reps (2s Hold)"
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "2s Squeeze"
             }
           ],
           "images": [
@@ -219,13 +222,15 @@
           "phase": "main",
           "position": "Firm Bed",
           "sets": 2,
-          "getReadySec": 0,
+          "getReadySec": 8,
           "restSec": 90,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "8–10 Reps Each Side (2s Hold)",
-              "perSide": true
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 10,
+              "targetHint": "2s Hold"
             }
           ],
           "images": [
@@ -239,13 +244,13 @@
           "phase": "main",
           "position": "Firm Bed",
           "sets": 2,
-          "getReadySec": 0,
+          "getReadySec": 8,
           "restSec": 90,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "6–8 Reps Each Side",
-              "perSide": true
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Alternate Slowly"
             }
           ],
           "images": [
@@ -259,7 +264,7 @@
           "phase": "cooldown",
           "position": "Chair",
           "sets": 1,
-          "getReadySec": 5,
+          "getReadySec": 8,
           "restSec": 15,
           "steps": [
             {
@@ -280,12 +285,12 @@
           "phase": "cooldown",
           "position": "Chair or Bed",
           "sets": 1,
-          "getReadySec": 0,
+          "getReadySec": 5,
           "restSec": 0,
           "steps": [
             {
-              "type": "reps",
-              "repsLabel": "5 Calm Breaths"
+              "type": "time",
+              "durationSec": 60
             }
           ],
           "images": []

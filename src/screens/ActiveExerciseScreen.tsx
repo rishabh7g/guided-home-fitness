@@ -38,11 +38,23 @@ export function ActiveExerciseScreen({
 }: ActiveExerciseScreenProps) {
   const isTimed = step.type === 'time';
   const showSideBadge = isTimed && step.perSide && cursor.side !== 'both';
-  const sideLabel = cursor.side === 'side_2' ? 'Side 2 of 2' : 'Side 1 of 2';
+  const sideLabel = cursor.side === 'right' ? 'Right Side' : 'Left Side';
 
-  const targetText = isTimed
-    ? `${step.durationSec ?? 30} Seconds${step.perSide ? ' Each Side' : ''}`
-    : (step.repsLabel ?? 'Complete Reps');
+  const durationSec = step.durationSec ?? 30;
+  let targetText: string;
+  if (isTimed) {
+    if (showSideBadge && step.targetHint) {
+      targetText = `${durationSec}s • ${sideLabel} (${step.targetHint})`;
+    } else if (showSideBadge) {
+      targetText = `${durationSec} Seconds • ${sideLabel}`;
+    } else if (step.targetHint) {
+      targetText = `${durationSec} Seconds (${step.targetHint})`;
+    } else {
+      targetText = `${durationSec} Seconds`;
+    }
+  } else {
+    targetText = step.repsLabel ?? 'Complete Reps';
+  }
 
   return (
     <div className="w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F8FAF9] text-slate-900">
