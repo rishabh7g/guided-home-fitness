@@ -59,12 +59,7 @@ export function GetReadyScreen({
       </div>
 
       <div className="flex-1 min-h-0 flex flex-col py-2">
-        <ExerciseVisual
-          name={exercise.name}
-          position={exercise.position}
-          images={exercise.images}
-          compact
-        />
+        <ExerciseVisual name={exercise.name} images={exercise.images} compact />
       </div>
 
       <div className="shrink-0 pt-2 flex items-center justify-between gap-4">

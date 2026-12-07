@@ -69,7 +69,6 @@ export function ActiveExerciseScreen({
       <div className="flex-1 min-h-0 flex flex-col py-1">
         <ExerciseVisual
           name={exercise.name}
-          position={exercise.position}
           images={exercise.images}
           youtubeUrl={exercise.youtubeUrl}
           onWatchVideo={exercise.youtubeUrl ? onWatchVideo : undefined}
