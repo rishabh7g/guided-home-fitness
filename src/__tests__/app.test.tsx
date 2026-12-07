@@ -28,7 +28,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     fireEvent.click(screen.getByRole('button', { name: /Elena/i }));
 
     expect(await screen.findByText(/Ready to Move, Elena\?/i)).toBeInTheDocument();
-    expect(screen.getByText(/Today's Workout: Day 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/Monday's Workout/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Switch profile/i }));
     expect(await screen.findByText('Choose Your Profile')).toBeInTheDocument();
@@ -104,14 +104,14 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     window.localStorage.setItem('ghf_active_profile_id', 'elena');
 
     const { unmount } = render(<App />);
-    expect(await screen.findByText(/Today's Workout: Day 1/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
     expect(screen.getByText(/Chair & Standing/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
     unmount();
 
     vi.setSystemTime(TUESDAY);
     const { unmount: unmountTuesday } = render(<App />);
-    expect(await screen.findByText(/Today's Workout: Day 4/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Tuesday's Workout/i)).toBeInTheDocument();
     expect(screen.getByText(/Active Recovery & Mobility/i)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
     unmountTuesday();

@@ -4,6 +4,7 @@ import type { WorkoutDay } from '../types/workout';
 interface CompleteScreenProps {
   completedDay: WorkoutDay;
   nextDay: WorkoutDay;
+  isWeekdayLocked?: boolean;
   elapsedSec: number;
   onBackToHome: () => void;
 }
@@ -19,6 +20,7 @@ function formatElapsedTime(totalSec: number): string {
 export function CompleteScreen({
   completedDay,
   nextDay,
+  isWeekdayLocked = false,
   elapsedSec,
   onBackToHome,
 }: CompleteScreenProps) {
@@ -35,7 +37,9 @@ export function CompleteScreen({
         <div className="flex flex-col gap-2">
           <h1 className="text-3xl font-extrabold text-slate-900">Workout Complete!</h1>
           <p className="text-lg font-semibold text-teal-900">
-            Day {completedDay.dayNumber}: {completedDay.title}
+            {isWeekdayLocked
+              ? completedDay.title
+              : `Day ${completedDay.dayNumber}: ${completedDay.title}`}
           </p>
         </div>
 
@@ -47,7 +51,9 @@ export function CompleteScreen({
             {formatElapsedTime(elapsedSec)}
           </span>
           <p className="text-sm font-semibold text-teal-800 pt-1">
-            Queued for next time: Day {nextDay.dayNumber} — {nextDay.title}
+            {isWeekdayLocked
+              ? 'Your next workout will load automatically tomorrow.'
+              : `Queued for next time: Day ${nextDay.dayNumber} — ${nextDay.title}`}
           </p>
         </div>
       </section>

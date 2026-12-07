@@ -46,6 +46,7 @@ function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
       <CompleteScreen
         completedDay={session.activeDay}
         nextDay={session.scheduledDay}
+        isWeekdayLocked={session.isWeekdayLocked}
         elapsedSec={session.elapsedSec}
         onBackToHome={session.backToHome}
       />

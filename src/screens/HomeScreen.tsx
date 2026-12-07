@@ -77,7 +77,9 @@ export function HomeScreen({
           <section className="my-auto py-4 flex flex-col gap-5">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col gap-3">
               <span className="text-sm font-bold uppercase tracking-wider text-teal-700">
-                Today&apos;s Workout: Day {scheduledDay.dayNumber}
+                {isWeekdayLocked
+                  ? `${new Date().toLocaleDateString('en-US', { weekday: 'long' })}'s Workout`
+                  : `Today's Workout: Day ${scheduledDay.dayNumber}`}
               </span>
               <h2 className="text-[26px] font-extrabold leading-tight text-slate-900">
                 {scheduledDay.title}
