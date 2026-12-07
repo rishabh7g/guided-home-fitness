@@ -44,9 +44,6 @@ export function RestScreen({
         <section className="flex-1 min-h-0 flex flex-col items-center justify-center gap-2.5 sm:gap-4 py-1">
         <div className="text-center">
           <h1 className="text-3xl font-extrabold text-amber-950">Take a Rest</h1>
-          <p className="text-base font-semibold text-amber-800 mt-0.5">
-            Catch your breath &amp; sip water
-          </p>
         </div>
 
         <CircularTimer

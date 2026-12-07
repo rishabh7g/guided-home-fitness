@@ -46,7 +46,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     expect(screen.getByText('Seated Ankle Pumps and Circles')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Skip/i }));
-    expect(screen.getByText('60 Seconds')).toBeInTheDocument();
+    expect(screen.queryByText('60 Seconds')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Pause/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Watch Video/i }));
@@ -95,7 +95,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Continue Workout/i }));
     expect(screen.getByText('Chair Sit-to-Stand')).toBeInTheDocument();
-    expect(screen.getByText('35 Seconds (Slow Pace)')).toBeInTheDocument();
+    expect(screen.getByText('Slow Pace')).toBeInTheDocument();
     expect(screen.getByText('22')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Pause/i })).toBeInTheDocument();
   });

@@ -40,21 +40,9 @@ export function ActiveExerciseScreen({
   const showSideBadge = isTimed && step.perSide && cursor.side !== 'both';
   const sideLabel = cursor.side === 'right' ? 'Right Side' : 'Left Side';
 
-  const durationSec = step.durationSec ?? 30;
-  let targetText: string;
-  if (isTimed) {
-    if (showSideBadge && step.targetHint) {
-      targetText = `${durationSec}s • ${sideLabel} (${step.targetHint})`;
-    } else if (showSideBadge) {
-      targetText = `${durationSec} Seconds • ${sideLabel}`;
-    } else if (step.targetHint) {
-      targetText = `${durationSec} Seconds (${step.targetHint})`;
-    } else {
-      targetText = `${durationSec} Seconds`;
-    }
-  } else {
-    targetText = step.repsLabel ?? 'Complete Reps';
-  }
+  const subtitleText = isTimed
+    ? step.targetHint ?? null
+    : step.repsLabel ?? 'Complete Reps';
 
   return (
     <div className="w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F8FAF9] text-slate-900">
@@ -100,7 +88,9 @@ export function ActiveExerciseScreen({
           {exercise.name}
         </h1>
 
-        <p className="text-lg font-bold text-teal-800 mt-0.5">{targetText}</p>
+        {subtitleText && (
+          <p className="text-lg font-bold text-teal-800 mt-0.5">{subtitleText}</p>
+        )}
       </section>
 
       <footer className="shrink-0 pt-1">

@@ -1,4 +1,3 @@
-import { PlayCircle } from 'lucide-react';
 import { resolveAssetUrl } from '../utils/assets';
 import { BreathingVisual } from './BreathingVisual';
 
@@ -27,9 +26,17 @@ export function ExerciseVisual({
           <button
             type="button"
             onClick={onWatchVideo}
-            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 min-h-[44px] px-3.5 py-2 rounded-full bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold text-sm shadow-sm transition-colors"
+            className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 min-h-[44px] px-3.5 py-2 rounded-full bg-white border border-slate-200 hover:border-red-300 hover:bg-red-50/40 active:bg-slate-100 text-slate-900 font-bold text-sm shadow-xs transition-colors"
           >
-            <PlayCircle className="w-5 h-5 shrink-0" />
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="w-6 h-6 shrink-0"
+              fill="none"
+            >
+              <rect x="2" y="4.5" width="20" height="15" rx="4" fill="#FF0000" />
+              <polygon points="10,8.5 16.5,12 10,15.5" fill="#FFFFFF" />
+            </svg>
             <span>Watch Video</span>
           </button>
         </div>
