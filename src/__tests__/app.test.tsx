@@ -27,8 +27,8 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     expect(await screen.findByText('Choose Your Profile')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Elena/i }));
 
-    expect(await screen.findByText(/Ready to Move, Elena\?/i)).toBeInTheDocument();
-    expect(screen.getByText(/Monday's Workout/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Switch profile/i })).toHaveTextContent('Elena');
 
     fireEvent.click(screen.getByRole('button', { name: /Switch profile/i }));
     expect(await screen.findByText('Choose Your Profile')).toBeInTheDocument();
@@ -38,7 +38,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     window.history.replaceState(null, '', '/?profile=elena');
     render(<App />);
 
-    expect(await screen.findByText(/Ready to Move, Elena\?/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
     expect(window.location.search).toBe('');
 
     fireEvent.click(screen.getByRole('button', { name: /Start Today's Workout/i }));

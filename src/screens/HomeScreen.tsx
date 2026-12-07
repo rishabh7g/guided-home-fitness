@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Play, RotateCcw, Sparkles, Sun, UserRound } from 'lucide-react';
+import { ArrowRightLeft, Play, RotateCcw, Sun, UserRound } from 'lucide-react';
 import type { ActiveSessionCheckpoint } from '../services/storage';
 import type { WorkoutDay, WorkoutProfile } from '../types/workout';
 
@@ -35,12 +35,7 @@ export function HomeScreen({
     <div className="w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F8FAF9] text-slate-900">
       <main className="h-full flex flex-col justify-between max-w-md mx-auto w-full px-4 sm:px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <header className="pt-1">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div className="inline-flex items-center gap-1.5 min-w-0 px-2.5 sm:px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-[11px] sm:text-xs font-bold uppercase tracking-wider">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Home Fitness</span>
-            </div>
-
+          <div className="flex items-center justify-end">
             <button
               type="button"
               onClick={onSwitchProfile}
@@ -51,10 +46,6 @@ export function HomeScreen({
               <span>{profile.name} • Switch</span>
             </button>
           </div>
-
-          <h1 className="text-[28px] sm:text-3xl font-extrabold tracking-tight text-slate-900">
-            Ready to Move, {profile.name}?
-          </h1>
         </header>
 
         {isRestDay ? (
@@ -85,11 +76,6 @@ export function HomeScreen({
                 {scheduledDay.title}
               </h2>
               <p className="text-lg font-medium text-slate-600">{scheduledDay.subtitle}</p>
-              <div className="pt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-slate-600">
-                <span className="whitespace-nowrap">{scheduledDay.exercises.length} guided steps</span>
-                <span aria-hidden="true">•</span>
-                <span className="whitespace-nowrap">Voice &amp; timer</span>
-              </div>
             </div>
 
             {checkpointDayMatches ? (
