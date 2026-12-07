@@ -8,8 +8,8 @@
     {
       "id": "day_1",
       "dayNumber": 1,
-      "title": "Chair & Standing",
-      "subtitle": "Chair Only • ~20 min",
+      "title": "Chair, Wall & Standing",
+      "subtitle": "Chair & Wall • ~22 min",
       "exercises": [
         {
           "id": "d1_1",
@@ -60,7 +60,7 @@
           "steps": [
             {
               "type": "time",
-              "durationSec": 40,
+              "durationSec": 35,
               "targetHint": "Slow Pace"
             }
           ],
@@ -71,6 +71,26 @@
         },
         {
           "id": "d1_4",
+          "name": "Partial Wall Slides",
+          "phase": "main",
+          "position": "Wall",
+          "sets": 2,
+          "getReadySec": 5,
+          "restSec": 90,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "targetHint": "Small Wall Slide"
+            }
+          ],
+          "images": [
+            "images/exercises/partial-wall-slides.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=l3m0A6Bmgmc"
+        },
+        {
+          "id": "d1_5",
           "name": "Supported Standing Glute Kickbacks",
           "phase": "main",
           "position": "Chair-Back",
@@ -91,7 +111,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=cN37beUR2dg"
         },
         {
-          "id": "d1_5",
+          "id": "d1_6",
           "name": "Supported Calf Raises and Tandem Balance",
           "phase": "main",
           "position": "Chair-Back",
@@ -118,7 +138,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=MW2WG5l-fYE"
         },
         {
-          "id": "d1_6",
+          "id": "d1_7",
           "name": "Supported Calf Stretch",
           "phase": "cooldown",
           "position": "Chair-Back",
@@ -139,7 +159,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=tUA4MO1kXV8"
         },
         {
-          "id": "d1_7",
+          "id": "d1_8",
           "name": "Slow Nasal Breathing",
           "phase": "cooldown",
           "position": "Chair",
@@ -160,7 +180,7 @@
       "id": "day_2",
       "dayNumber": 2,
       "title": "Posture, Side Glutes & Core",
-      "subtitle": "Chair & Firm Bed • ~20 min",
+      "subtitle": "Chair & Firm Bed • ~22 min",
       "exercises": [
         {
           "id": "d2_1",
@@ -202,6 +222,26 @@
         },
         {
           "id": "d2_3",
+          "name": "Seated Chin Tucks",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 2,
+          "getReadySec": 5,
+          "restSec": 90,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "3s Gentle Hold"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chin-tucks.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
+        },
+        {
+          "id": "d2_4",
           "name": "Seated W Scapular Squeezes",
           "phase": "main",
           "position": "Chair",
@@ -211,7 +251,7 @@
           "steps": [
             {
               "type": "time",
-              "durationSec": 45,
+              "durationSec": 40,
               "targetHint": "2s Squeeze"
             }
           ],
@@ -221,7 +261,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=hJffqKmfnfA"
         },
         {
-          "id": "d2_4",
+          "id": "d2_5",
           "name": "Bodyweight Bed Clamshells",
           "phase": "main",
           "position": "Firm Bed",
@@ -243,7 +283,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=EG5_gXcfozw"
         },
         {
-          "id": "d2_5",
+          "id": "d2_6",
           "name": "Bed Supine Marching",
           "phase": "main",
           "position": "Firm Bed",
@@ -253,7 +293,7 @@
           "steps": [
             {
               "type": "time",
-              "durationSec": 45,
+              "durationSec": 40,
               "targetHint": "Alternate Slowly"
             }
           ],
@@ -263,7 +303,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=4Xx3Ibpn83A"
         },
         {
-          "id": "d2_6",
+          "id": "d2_7",
           "name": "Seated Hamstring Stretch",
           "phase": "cooldown",
           "position": "Chair",
@@ -284,7 +324,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
         },
         {
-          "id": "d2_7",
+          "id": "d2_8",
           "name": "Slow Nasal Breathing",
           "phase": "cooldown",
           "position": "Chair or Bed",

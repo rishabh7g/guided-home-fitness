@@ -70,6 +70,13 @@ for (const profileFile of profileFiles) {
       throw new Error(`Invalid day in profile ${profile.id}`);
     }
 
+    const mainCount = day.exercises.filter((ex) => ex.phase === 'main').length;
+    if (mainCount !== 4) {
+      throw new Error(
+        `Profile ${profile.id} day ${day.id} must have 4 main exercises (found ${mainCount})`
+      );
+    }
+
     const normalizedExercises = day.exercises.map((ex) => {
       if (!ex.id || !ex.name || !ex.phase || !ex.position || !Array.isArray(ex.steps)) {
         throw new Error(`Invalid exercise in profile ${profile.id}, day ${day.id}`);

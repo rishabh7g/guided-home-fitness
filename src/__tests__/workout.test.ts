@@ -29,13 +29,16 @@ const elenaProfile = JSON.parse(
 ) as WorkoutProfile;
 
 describe('synced profiles JSON & exercise assets', () => {
-  it('validates index.json, elena.json timed schema, YouTube URLs, and public/ image existence', () => {
+  it('validates index.json, elena.json 2/4/2 structure, timed schema, YouTube URLs, and public/ images', () => {
     expect(profilesIndex.length).toBeGreaterThanOrEqual(1);
     expect(profilesIndex.some((p) => p.id === 'elena')).toBe(true);
     expect(elenaProfile.days).toHaveLength(2);
 
     for (const day of elenaProfile.days) {
-      expect(day.exercises.length).toBe(7);
+      expect(day.exercises.length).toBe(8);
+      expect(day.exercises.filter((e) => e.phase === 'warmup')).toHaveLength(2);
+      expect(day.exercises.filter((e) => e.phase === 'main')).toHaveLength(4);
+      expect(day.exercises.filter((e) => e.phase === 'cooldown')).toHaveLength(2);
 
       for (const ex of day.exercises) {
         expect(ex.sets).toBeGreaterThanOrEqual(1);
@@ -60,7 +63,7 @@ describe('synced profiles JSON & exercise assets', () => {
 });
 
 describe('sessionMachine state transitions', () => {
-  it('walks Day 1 completely with Left/Right bilateral flow, compound #5, and final #7 direct completion', () => {
+  it('walks Day 1 completely with 4 main exercises, Left/Right flow, compound #6, and final #8 completion', () => {
     const day1 = elenaProfile.days[0];
     let cursor = createInitialCursor(day1);
     const trace: string[] = [];
@@ -80,51 +83,66 @@ describe('sessionMachine state transitions', () => {
     expect(cursor.stage).toBe('complete');
     expect(guard).toBeLessThan(250);
 
+    // Partial Wall Slides d1_4: 2 sets of 30s
     const d1_4_Trace = trace.filter((entry) => entry.startsWith('d1_4|'));
     expect(d1_4_Trace).toEqual([
-      'd1_4|set1|step0|left|get_ready|dur=5|time',
-      'd1_4|set1|step0|left|active|dur=20|time',
-      'd1_4|set1|step0|right|switch_side|dur=5|time',
-      'd1_4|set1|step0|right|active|dur=20|time',
-      'd1_4|set1|step0|right|rest|dur=90|time',
-      'd1_4|set2|step0|left|get_ready|dur=5|time',
-      'd1_4|set2|step0|left|active|dur=20|time',
-      'd1_4|set2|step0|right|switch_side|dur=5|time',
-      'd1_4|set2|step0|right|active|dur=20|time',
-      'd1_4|set2|step0|right|rest|dur=90|time',
+      'd1_4|set1|step0|both|get_ready|dur=5|time',
+      'd1_4|set1|step0|both|active|dur=30|time',
+      'd1_4|set1|step0|both|rest|dur=90|time',
+      'd1_4|set2|step0|both|get_ready|dur=5|time',
+      'd1_4|set2|step0|both|active|dur=30|time',
+      'd1_4|set2|step0|both|rest|dur=90|time',
     ]);
 
+    // Standing Glute Kickbacks d1_5: 2 sets of 20s Left -> 5s switch -> 20s Right -> 90s Rest
     const d1_5_Trace = trace.filter((entry) => entry.startsWith('d1_5|'));
     expect(d1_5_Trace).toEqual([
-      'd1_5|set1|step0|both|get_ready|dur=5|time',
-      'd1_5|set1|step0|both|active|dur=25|time',
-      'd1_5|set1|step1|left|get_ready|dur=5|time',
-      'd1_5|set1|step1|left|active|dur=15|time',
-      'd1_5|set1|step1|right|switch_side|dur=5|time',
-      'd1_5|set1|step1|right|active|dur=15|time',
-      'd1_5|set1|step1|right|rest|dur=90|time',
-      'd1_5|set2|step0|both|get_ready|dur=5|time',
-      'd1_5|set2|step0|both|active|dur=25|time',
-      'd1_5|set2|step1|left|get_ready|dur=5|time',
-      'd1_5|set2|step1|left|active|dur=15|time',
-      'd1_5|set2|step1|right|switch_side|dur=5|time',
-      'd1_5|set2|step1|right|active|dur=15|time',
-      'd1_5|set2|step1|right|rest|dur=90|time',
+      'd1_5|set1|step0|left|get_ready|dur=5|time',
+      'd1_5|set1|step0|left|active|dur=20|time',
+      'd1_5|set1|step0|right|switch_side|dur=5|time',
+      'd1_5|set1|step0|right|active|dur=20|time',
+      'd1_5|set1|step0|right|rest|dur=90|time',
+      'd1_5|set2|step0|left|get_ready|dur=5|time',
+      'd1_5|set2|step0|left|active|dur=20|time',
+      'd1_5|set2|step0|right|switch_side|dur=5|time',
+      'd1_5|set2|step0|right|active|dur=20|time',
+      'd1_5|set2|step0|right|rest|dur=90|time',
     ]);
 
+    // Compound exercise d1_6: 2 sets of (25s Calf Raises -> 5s Get Ready -> 15s Left -> 5s Switch -> 15s Right -> 90s Rest)
     const d1_6_Trace = trace.filter((entry) => entry.startsWith('d1_6|'));
     expect(d1_6_Trace).toEqual([
-      'd1_6|set1|step0|left|get_ready|dur=5|time',
-      'd1_6|set1|step0|left|active|dur=25|time',
-      'd1_6|set1|step0|right|switch_side|dur=5|time',
-      'd1_6|set1|step0|right|active|dur=25|time',
-      'd1_6|set1|step0|right|rest|dur=15|time',
+      'd1_6|set1|step0|both|get_ready|dur=5|time',
+      'd1_6|set1|step0|both|active|dur=25|time',
+      'd1_6|set1|step1|left|get_ready|dur=5|time',
+      'd1_6|set1|step1|left|active|dur=15|time',
+      'd1_6|set1|step1|right|switch_side|dur=5|time',
+      'd1_6|set1|step1|right|active|dur=15|time',
+      'd1_6|set1|step1|right|rest|dur=90|time',
+      'd1_6|set2|step0|both|get_ready|dur=5|time',
+      'd1_6|set2|step0|both|active|dur=25|time',
+      'd1_6|set2|step1|left|get_ready|dur=5|time',
+      'd1_6|set2|step1|left|active|dur=15|time',
+      'd1_6|set2|step1|right|switch_side|dur=5|time',
+      'd1_6|set2|step1|right|active|dur=15|time',
+      'd1_6|set2|step1|right|rest|dur=90|time',
     ]);
 
+    // Bilateral stretch d1_7: 5s Get Ready -> 25s Left -> 5s Switch -> 25s Right -> 15s Rest
     const d1_7_Trace = trace.filter((entry) => entry.startsWith('d1_7|'));
     expect(d1_7_Trace).toEqual([
-      'd1_7|set1|step0|both|get_ready|dur=5|time',
-      'd1_7|set1|step0|both|active|dur=60|time',
+      'd1_7|set1|step0|left|get_ready|dur=5|time',
+      'd1_7|set1|step0|left|active|dur=25|time',
+      'd1_7|set1|step0|right|switch_side|dur=5|time',
+      'd1_7|set1|step0|right|active|dur=25|time',
+      'd1_7|set1|step0|right|rest|dur=15|time',
+    ]);
+
+    // Final breathing d1_8 is timed 60s and finishes directly without rest
+    const d1_8_Trace = trace.filter((entry) => entry.startsWith('d1_8|'));
+    expect(d1_8_Trace).toEqual([
+      'd1_8|set1|step0|both|get_ready|dur=5|time',
+      'd1_8|set1|step0|both|active|dur=60|time',
     ]);
   });
 
@@ -166,7 +184,7 @@ describe('sessionMachine state transitions', () => {
     let stretchCursor = createInitialCursor(day1);
     while (
       !(
-        getCurrentExercise(day1, stretchCursor).id === 'd1_6' &&
+        getCurrentExercise(day1, stretchCursor).id === 'd1_7' &&
         stretchCursor.stage === 'switch_side'
       )
     ) {

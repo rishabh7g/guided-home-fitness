@@ -133,8 +133,8 @@ async function assertScreenUX(page: Page, options: UxOptions = {}) {
   }
 }
 
-test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () => {
-  test('1. Profile Picker -> Sticky Home -> Complete Day 1 timed Left/Right walkthrough -> Day 2 rotation', async ({
+test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit', () => {
+  test('1. Profile Picker -> Sticky Home -> Complete 8-exercise Day 1 walkthrough -> Day 2 rotation', async ({
     page,
   }, testInfo) => {
     await page.clock.install();
@@ -152,6 +152,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.getByRole('button', { name: /Elena/i }).click();
     await expect(page.getByText(/Ready to Move, Elena\?/i)).toBeVisible();
     await expect(page.getByText(/Today's Workout: Day 1/i)).toBeVisible();
+    await expect(page.getByText(/8 guided steps/i)).toBeVisible();
 
     // Reload verifies sticky profile bypasses picker automatically
     await page.reload();
@@ -159,7 +160,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
 
     await assertScreenUX(page, {
       primaryButtonName: /Start Today's Workout/i,
-      headingText: /Chair & Standing/i,
+      headingText: /Chair, Wall & Standing/i,
     });
     await captureAuditShot(page, testInfo.project.name, '01-home-screen.png');
 
@@ -168,7 +169,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await expect(page.getByText('Choose Your Profile')).toBeVisible();
     await page.getByRole('button', { name: /Elena/i }).click();
 
-    // Start workout -> Get Ready for Seated Ankle Pumps and Circles
+    // #1 Seated Ankle Pumps and Circles (Get Ready -> Skip -> 60s)
     await page.getByRole('button', { name: /Start Today's Workout/i }).click();
     await expect(page.getByText('Get Ready')).toBeVisible();
     await expect(page.getByText('Seated Ankle Pumps and Circles')).toBeVisible();
@@ -179,7 +180,6 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
       expectImage: true,
     });
 
-    // Skip Get Ready -> Active 60s timed exercise
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('60 Seconds')).toBeVisible();
     await assertScreenUX(page, {
@@ -214,7 +214,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.getByRole('button', { name: 'Close Video' }).click();
     await expect(page.getByRole('button', { name: /Pause/i })).toBeVisible();
 
-    // Complete Exercise 1 (60s) -> Rest (15s)
+    // Complete #1 (60s) -> Rest (15s) -> +15s -> Skip Rest
     await page.clock.fastForward(60_000);
     await expect(page.getByText('Take a Rest')).toBeVisible();
     await assertScreenUX(page, {
@@ -222,41 +222,58 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
       expectTimer: true,
       expectImage: true,
     });
-
-    // Test +15s rest extension
     const restBefore = Number(await page.locator('[aria-live="polite"]').textContent());
     await page.getByRole('button', { name: /15s/i }).click();
     const restAfter = Number(await page.locator('[aria-live="polite"]').textContent());
     expect(restAfter).toBeGreaterThanOrEqual(restBefore + 14);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // Exercise 2: Seated Marching
+    // #2 Seated Marching
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('Seated Marching')).toBeVisible();
     await assertScreenUX(page, { expectImage: true, expectTimer: true });
     await page.clock.fastForward(61_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // Exercise 3: Chair Sit-to-Stand (2 sets × 40s Slow Pace)
+    // #3 Chair Sit-to-Stand (2 sets × 35s Slow Pace) -> Rest previews Move to Wall
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('Chair Sit-to-Stand')).toBeVisible();
     await expect(page.getByText('Set 1 of 2')).toBeVisible();
-    await expect(page.getByText('40 Seconds (Slow Pace)')).toBeVisible();
+    await expect(page.getByText('35 Seconds (Slow Pace)')).toBeVisible();
     await assertScreenUX(page, {
       primaryButtonName: /Pause/i,
       headingText: 'Chair Sit-to-Stand',
       expectTimer: true,
       expectImage: true,
     });
-    await page.clock.fastForward(41_000);
+    await page.clock.fastForward(36_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
-
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('Set 2 of 2')).toBeVisible();
-    await page.clock.fastForward(41_000);
+    await page.clock.fastForward(36_000);
+    await expect(page.getByText('Move to Wall')).toBeVisible();
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // Exercise 4: Supported Standing Glute Kickbacks (2 sets × 20s Left / 20s Right)
+    // #4 Partial Wall Slides (2 sets × 30s Small Wall Slide)
+    await page.getByRole('button', { name: /Skip/i }).click();
+    await expect(page.getByText('Partial Wall Slides')).toBeVisible();
+    await expect(page.getByText('30 Seconds (Small Wall Slide)')).toBeVisible();
+    await assertScreenUX(page, {
+      primaryButtonName: /Pause/i,
+      headingText: 'Partial Wall Slides',
+      expectTimer: true,
+      expectImage: true,
+    });
+    await captureAuditShot(page, testInfo.project.name, '04b-wall-slides.png');
+    await page.clock.fastForward(31_000);
+    await page.getByRole('button', { name: /Skip Rest/i }).click();
+    await page.getByRole('button', { name: /Skip/i }).click();
+    await expect(page.getByText('Set 2 of 2')).toBeVisible();
+    await page.clock.fastForward(31_000);
+    await expect(page.getByText('Move to Chair-Back')).toBeVisible();
+    await page.getByRole('button', { name: /Skip Rest/i }).click();
+
+    // #5 Supported Standing Glute Kickbacks (2 sets × 20s Left / 20s Right)
     await expect(page.getByText('Left Side First')).toBeVisible();
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('20 Seconds • Left Side')).toBeVisible();
@@ -275,7 +292,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.clock.fastForward(21_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // Exercise 5: Compound (Supported Calf Raises 25s + Tandem Balance 15s Left / 15s Right)
+    // #6 Compound (Supported Calf Raises 25s + Tandem Balance 15s Left / 15s Right)
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('Part 1: Calf Raises')).toBeVisible();
     await page.clock.fastForward(26_000);
@@ -296,7 +313,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.clock.fastForward(16_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // Set 2 of Compound #5
+    // Set 2 of Compound #6
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('Set 2 of 2')).toBeVisible();
     await page.clock.fastForward(26_000);
@@ -306,7 +323,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.clock.fastForward(16_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // Exercise 6: Supported Calf Stretch (25s Left / 25s Right)
+    // #7 Supported Calf Stretch (25s Left / 25s Right)
     await expect(page.getByText('Supported Calf Stretch')).toBeVisible();
     await page.getByRole('button', { name: /Skip/i }).click();
     await assertScreenUX(page, { expectImage: true, expectTimer: true });
@@ -315,7 +332,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.clock.fastForward(26_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // Exercise 7: Slow Nasal Breathing
+    // #8 Slow Nasal Breathing -> Complete Screen directly
     await expect(page.getByText('Slow Nasal Breathing')).toBeVisible();
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText(/Inhale Slowly/i)).toBeVisible();
@@ -354,9 +371,9 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await expect(page.getByRole('button', { name: /Continue Workout/i })).toHaveCount(0);
   });
 
-  test('2b. Day 2 timed flow via ?profile=elena: Move to Firm Bed, Left/Right clamshells & reload Continue', async ({
+  test('2b. Day 2 8-exercise flow via ?profile=elena: Chin Tucks, Move to Firm Bed, Clamshells & Continue', async ({
     page,
-  }) => {
+  }, testInfo) => {
     await page.clock.install();
     await page.goto('/?profile=elena');
 
@@ -375,13 +392,26 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.clock.fastForward(61_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // #3 Seated W Scapular Squeezes (2 sets × 45s)
+    // #3 Seated Chin Tucks (2 sets × 40s 3s Gentle Hold)
     await page.getByRole('button', { name: /Skip/i }).click();
+    await expect(page.getByText('Seated Chin Tucks')).toBeVisible();
+    await expect(page.getByText('40 Seconds (3s Gentle Hold)')).toBeVisible();
     await assertScreenUX(page, { expectImage: true, primaryButtonName: /Pause/i, expectTimer: true });
-    await page.clock.fastForward(46_000);
+    await captureAuditShot(page, testInfo.project.name, '04c-chin-tucks.png');
+    await page.clock.fastForward(41_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
     await page.getByRole('button', { name: /Skip/i }).click();
-    await page.clock.fastForward(46_000);
+    await page.clock.fastForward(41_000);
+    await page.getByRole('button', { name: /Skip Rest/i }).click();
+
+    // #4 Seated W Scapular Squeezes (2 sets × 40s)
+    await page.getByRole('button', { name: /Skip/i }).click();
+    await expect(page.getByText('Seated W Scapular Squeezes')).toBeVisible();
+    await assertScreenUX(page, { expectImage: true, primaryButtonName: /Pause/i, expectTimer: true });
+    await page.clock.fastForward(41_000);
+    await page.getByRole('button', { name: /Skip Rest/i }).click();
+    await page.getByRole('button', { name: /Skip/i }).click();
+    await page.clock.fastForward(41_000);
 
     // Rest highlights Move to Firm Bed
     await expect(page.getByText('Move to Firm Bed')).toBeVisible();
@@ -392,14 +422,14 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     });
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // #4 Bodyweight Bed Clamshells -> reload mid-workout
+    // #5 Bodyweight Bed Clamshells -> reload mid-workout
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('30s • Left Side (2s Hold)')).toBeVisible();
     await assertScreenUX(page, { expectImage: true, primaryButtonName: /Pause/i, expectTimer: true });
 
     await page.reload();
     await expect(page.getByRole('button', { name: /Continue Workout/i })).toBeVisible();
-    await expect(page.getByText(/Paused at Exercise 4 of 7/i)).toBeVisible();
+    await expect(page.getByText(/Paused at Exercise 5 of 8/i)).toBeVisible();
 
     await page.getByRole('button', { name: /Continue Workout/i }).click();
     await expect(page.getByText('Bodyweight Bed Clamshells')).toBeVisible();
@@ -416,16 +446,16 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.clock.fastForward(31_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // #5 Bed Supine Marching
+    // #6 Bed Supine Marching
     await page.getByRole('button', { name: /Skip/i }).click();
     await assertScreenUX(page, { expectImage: true, primaryButtonName: /Pause/i, expectTimer: true });
-    await page.clock.fastForward(46_000);
+    await page.clock.fastForward(41_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
     await page.getByRole('button', { name: /Skip/i }).click();
-    await page.clock.fastForward(46_000);
+    await page.clock.fastForward(41_000);
     await page.getByRole('button', { name: /Skip Rest/i }).click();
 
-    // #6 Seated Hamstring Stretch
+    // #7 Seated Hamstring Stretch
     await page.getByRole('button', { name: /Skip/i }).click();
     await assertScreenUX(page, { expectImage: true, expectTimer: true });
   });
@@ -443,7 +473,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile E2E & UX/UI Audit', () 
     await page.getByRole('button', { name: /Elena/i }).click();
     await assertScreenUX(page, {
       primaryButtonName: /Start Today's Workout/i,
-      headingText: /Chair & Standing/i,
+      headingText: /Chair, Wall & Standing/i,
     });
 
     await page.getByRole('button', { name: /Start Today's Workout/i }).click();
