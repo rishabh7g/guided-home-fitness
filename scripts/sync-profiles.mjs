@@ -129,8 +129,31 @@ for (const profileFile of profileFiles) {
     avatarInitials: profile.avatarInitials,
     tagline: profile.tagline ?? `${normalizedDays.length} Workout Days`,
     daysCount: normalizedDays.length,
+    ...(profile.scheduleMode ? { scheduleMode: profile.scheduleMode } : {}),
+    ...(profile.weeklySchedule ? { weeklySchedule: profile.weeklySchedule } : {}),
     days: normalizedDays,
   };
+
+  if (normalizedProfile.scheduleMode === 'weekday') {
+    const weekdays = [
+      'sunday',
+      'monday',
+      'tuesday',
+      'wednesday',
+      'thursday',
+      'friday',
+      'saturday',
+    ];
+    const validIds = new Set(normalizedDays.map((d) => d.id));
+    for (const dayName of weekdays) {
+      const target = normalizedProfile.weeklySchedule?.[dayName];
+      if (!target || (target !== 'rest' && !validIds.has(target))) {
+        throw new Error(
+          `Profile ${profile.id} weeklySchedule.${dayName} ("${target}") must be "rest" or a valid day id`
+        );
+      }
+    }
+  }
 
   writeFileSync(
     resolve(PUBLIC_PROFILES_DIR, `${profile.id}.json`),

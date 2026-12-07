@@ -1,5 +1,5 @@
 import type { SessionCursor } from '../engine/sessionMachine';
-import type { WorkoutDay } from '../types/workout';
+import type { Weekday, WorkoutDay, WorkoutProfile } from '../types/workout';
 
 const KEYS = {
   ACTIVE_PROFILE_ID: 'ghf_active_profile_id',
@@ -89,6 +89,30 @@ export function consumeUrlProfileParam(validIds: string[]): string | null {
   } catch {
     return null;
   }
+}
+
+const WEEKDAYS: Weekday[] = [
+  'sunday',
+  'monday',
+  'tuesday',
+  'wednesday',
+  'thursday',
+  'friday',
+  'saturday',
+];
+
+export function getWeekdayKey(date: Date = new Date()): Weekday {
+  return WEEKDAYS[date.getDay()];
+}
+
+export function getWeekdayScheduledDayId(
+  profile: WorkoutProfile,
+  date: Date = new Date()
+): string | null {
+  if (profile.scheduleMode !== 'weekday' || !profile.weeklySchedule) {
+    return null;
+  }
+  return profile.weeklySchedule[getWeekdayKey(date)] ?? null;
 }
 
 export function getScheduledDayId(profileId: string, days: WorkoutDay[]): string {

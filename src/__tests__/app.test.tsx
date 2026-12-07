@@ -2,6 +2,10 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 
+const MONDAY = new Date(2026, 11, 7, 10, 0, 0);
+const TUESDAY = new Date(2026, 11, 8, 10, 0, 0);
+const SUNDAY = new Date(2026, 11, 13, 10, 0, 0);
+
 describe('Guided Home Fitness multi-profile UI flows', () => {
   beforeEach(() => {
     window.localStorage.clear();
@@ -10,6 +14,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
       configurable: true,
       value: true,
     });
+    vi.useFakeTimers({ now: MONDAY, shouldAdvanceTime: true });
   });
 
   afterEach(() => {
@@ -35,8 +40,6 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
 
     expect(await screen.findByText(/Ready to Move, Elena\?/i)).toBeInTheDocument();
     expect(window.location.search).toBe('');
-
-    vi.useFakeTimers();
 
     fireEvent.click(screen.getByRole('button', { name: /Start Today's Workout/i }));
     expect(screen.getByText('Get Ready')).toBeInTheDocument();
@@ -68,48 +71,55 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
   });
 
   it('offers Continue Workout for timed same-day checkpoints and restores remaining time', async () => {
-    const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const dd = String(today.getDate()).padStart(2, '0');
-
     window.localStorage.setItem('ghf_active_profile_id', 'elena');
     window.localStorage.setItem(
       'ghf_profile_elena_active_session',
       JSON.stringify({
         cursor: {
           dayId: 'day_1',
-          exerciseIndex: 2,
+          exerciseIndex: 4,
           setIndex: 0,
           stepIndex: 0,
           side: 'both',
           stage: 'active',
         },
-        remainingSec: 30,
+        remainingSec: 22,
         elapsedSec: 240,
-        savedDate: `${yyyy}-${mm}-${dd}`,
+        savedDate: '2026-12-07',
       })
     );
 
     render(<App />);
     expect(await screen.findByRole('button', { name: /Continue Workout/i })).toBeInTheDocument();
-    expect(screen.getByText(/Paused at Exercise 3 of 8/i)).toBeInTheDocument();
+    expect(screen.getByText(/Paused at Exercise 5 of 11/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue Workout/i }));
     expect(screen.getByText('Chair Sit-to-Stand')).toBeInTheDocument();
     expect(screen.getByText('35 Seconds (Slow Pace)')).toBeInTheDocument();
-    expect(screen.getByText('30')).toBeInTheDocument();
+    expect(screen.getByText('22')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Pause/i })).toBeInTheDocument();
   });
 
-  it('switches between Day 1 and Day 2 on the Home screen', async () => {
+  it('automatically selects the workout by weekday and hides manual day switching for Elena', async () => {
     window.localStorage.setItem('ghf_active_profile_id', 'elena');
-    render(<App />);
 
+    const { unmount } = render(<App />);
     expect(await screen.findByText(/Today's Workout: Day 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/Chair & Standing/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
+    unmount();
 
-    fireEvent.click(screen.getByRole('button', { name: /Switch to Day 2/i }));
-    expect(screen.getByText(/Today's Workout: Day 2/i)).toBeInTheDocument();
-    expect(screen.getByText(/Posture, Side Glutes & Core/i)).toBeInTheDocument();
+    vi.setSystemTime(TUESDAY);
+    const { unmount: unmountTuesday } = render(<App />);
+    expect(await screen.findByText(/Today's Workout: Day 4/i)).toBeInTheDocument();
+    expect(screen.getByText(/Active Recovery & Mobility/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
+    unmountTuesday();
+
+    vi.setSystemTime(SUNDAY);
+    render(<App />);
+    expect(await screen.findByText(/Rest & Recovery Day/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Start Today's Workout/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
   });
 });

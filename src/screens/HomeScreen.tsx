@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Play, RotateCcw, Sparkles, UserRound } from 'lucide-react';
+import { ArrowRightLeft, Play, RotateCcw, Sparkles, Sun, UserRound } from 'lucide-react';
 import type { ActiveSessionCheckpoint } from '../services/storage';
 import type { WorkoutDay, WorkoutProfile } from '../types/workout';
 
@@ -6,6 +6,8 @@ interface HomeScreenProps {
   profile: WorkoutProfile;
   scheduledDay: WorkoutDay;
   nextOtherDay: WorkoutDay;
+  isWeekdayLocked?: boolean;
+  isRestDay?: boolean;
   checkpoint: ActiveSessionCheckpoint | null;
   onStart: () => void;
   onContinue: () => void;
@@ -18,6 +20,8 @@ export function HomeScreen({
   profile,
   scheduledDay,
   nextOtherDay,
+  isWeekdayLocked = false,
+  isRestDay = false,
   checkpoint,
   onStart,
   onContinue,
@@ -53,61 +57,79 @@ export function HomeScreen({
           </h1>
         </header>
 
-        <section className="my-auto py-4 flex flex-col gap-5">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col gap-3">
-            <span className="text-sm font-bold uppercase tracking-wider text-teal-700">
-              Today&apos;s Workout: Day {scheduledDay.dayNumber}
-            </span>
-            <h2 className="text-[26px] font-extrabold leading-tight text-slate-900">
-              {scheduledDay.title}
-            </h2>
-            <p className="text-lg font-medium text-slate-600">{scheduledDay.subtitle}</p>
-            <div className="pt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-slate-600">
-              <span className="whitespace-nowrap">{scheduledDay.exercises.length} guided steps</span>
-              <span aria-hidden="true">•</span>
-              <span className="whitespace-nowrap">Voice &amp; timer</span>
+        {isRestDay ? (
+          <section className="my-auto py-4 flex flex-col gap-5">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col gap-3">
+              <div className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-teal-700">
+                <Sun className="w-4 h-4" />
+                <span>Today&apos;s Plan: Rest &amp; Light Walk</span>
+              </div>
+              <h2 className="text-[26px] font-extrabold leading-tight text-slate-900">
+                Rest &amp; Recovery Day
+              </h2>
+              <p className="text-lg font-medium text-slate-600">
+                Enjoy a gentle 20–30 minute walk or full rest today. Your next workout will appear
+                automatically tomorrow.
+              </p>
             </div>
-          </div>
+          </section>
+        ) : (
+          <section className="my-auto py-4 flex flex-col gap-5">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col gap-3">
+              <span className="text-sm font-bold uppercase tracking-wider text-teal-700">
+                Today&apos;s Workout: Day {scheduledDay.dayNumber}
+              </span>
+              <h2 className="text-[26px] font-extrabold leading-tight text-slate-900">
+                {scheduledDay.title}
+              </h2>
+              <p className="text-lg font-medium text-slate-600">{scheduledDay.subtitle}</p>
+              <div className="pt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold text-slate-600">
+                <span className="whitespace-nowrap">{scheduledDay.exercises.length} guided steps</span>
+                <span aria-hidden="true">•</span>
+                <span className="whitespace-nowrap">Voice &amp; timer</span>
+              </div>
+            </div>
 
-          {checkpointDayMatches ? (
-            <div className="flex flex-col gap-3">
+            {checkpointDayMatches ? (
+              <div className="flex flex-col gap-3">
+                <button
+                  type="button"
+                  onClick={onContinue}
+                  className="w-full min-h-[68px] px-6 py-4 rounded-2xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold text-xl shadow-md flex items-center justify-center gap-3 transition-colors"
+                >
+                  <Play className="w-6 h-6 fill-current" />
+                  <span>Continue Workout</span>
+                </button>
+
+                <p className="text-center text-sm font-semibold text-teal-800">
+                  Paused at Exercise {checkpoint.cursor.exerciseIndex + 1} of{' '}
+                  {scheduledDay.exercises.length}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={onStartOver}
+                  className="w-full min-h-[52px] px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-200/70 active:bg-slate-200 font-semibold text-base flex items-center justify-center gap-2 transition-colors"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>Start Over</span>
+                </button>
+              </div>
+            ) : (
               <button
                 type="button"
-                onClick={onContinue}
-                className="w-full min-h-[68px] px-6 py-4 rounded-2xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold text-xl shadow-md flex items-center justify-center gap-3 transition-colors"
+                onClick={onStart}
+                className="w-full min-h-[72px] px-5 py-4 rounded-2xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold text-lg sm:text-xl whitespace-nowrap shadow-md flex items-center justify-center gap-2.5 transition-colors"
               >
                 <Play className="w-6 h-6 fill-current" />
-                <span>Continue Workout</span>
+                <span>Start Today&apos;s Workout</span>
               </button>
-
-              <p className="text-center text-sm font-semibold text-teal-800">
-                Paused at Exercise {checkpoint.cursor.exerciseIndex + 1} of{' '}
-                {scheduledDay.exercises.length}
-              </p>
-
-              <button
-                type="button"
-                onClick={onStartOver}
-                className="w-full min-h-[52px] px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-200/70 active:bg-slate-200 font-semibold text-base flex items-center justify-center gap-2 transition-colors"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Start Over</span>
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={onStart}
-              className="w-full min-h-[72px] px-5 py-4 rounded-2xl bg-teal-700 hover:bg-teal-800 active:bg-teal-900 text-white font-bold text-lg sm:text-xl whitespace-nowrap shadow-md flex items-center justify-center gap-2.5 transition-colors"
-            >
-              <Play className="w-6 h-6 fill-current" />
-              <span>Start Today&apos;s Workout</span>
-            </button>
-          )}
-        </section>
+            )}
+          </section>
+        )}
 
         <footer className="pb-1 flex justify-center min-h-[48px]">
-          {profile.days.length > 1 && (
+          {!isWeekdayLocked && profile.days.length > 1 && (
             <button
               type="button"
               onClick={onSwitchDay}

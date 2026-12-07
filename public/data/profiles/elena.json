@@ -2,14 +2,24 @@
   "id": "elena",
   "name": "Elena",
   "avatarInitials": "EL",
-  "tagline": "Home Chair & Bed • 2 Days",
-  "daysCount": 2,
+  "tagline": "Home Chair & Bed • 3 Strength + 3 Recovery",
+  "daysCount": 4,
+  "scheduleMode": "weekday",
+  "weeklySchedule": {
+    "monday": "day_1",
+    "tuesday": "recovery",
+    "wednesday": "day_2",
+    "thursday": "recovery",
+    "friday": "day_3",
+    "saturday": "recovery",
+    "sunday": "rest"
+  },
   "days": [
     {
       "id": "day_1",
       "dayNumber": 1,
-      "title": "Chair, Wall & Standing",
-      "subtitle": "Chair & Wall • ~22 min",
+      "title": "Chair & Standing",
+      "subtitle": "Chair Only • ~30 min",
       "exercises": [
         {
           "id": "d1_1",
@@ -37,7 +47,7 @@
           "position": "Chair",
           "sets": 1,
           "getReadySec": 5,
-          "restSec": 30,
+          "restSec": 15,
           "steps": [
             {
               "type": "time",
@@ -50,11 +60,49 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=S4RnWRSZ30I"
         },
         {
+          "id": "d1_2b",
+          "name": "Gentle Shoulder Rolls",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/gentle-shoulder-rolls.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=XbzY45Z5DE8"
+        },
+        {
+          "id": "d1_2c",
+          "name": "Seated Grow Tall Breathing",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 30,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/seated-grow-tall-breathing.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=9jpchJcKivk"
+        },
+        {
           "id": "d1_3",
           "name": "Chair Sit-to-Stand",
           "phase": "main",
           "position": "Chair",
-          "sets": 2,
+          "sets": 3,
           "getReadySec": 5,
           "restSec": 90,
           "steps": [
@@ -70,31 +118,31 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=ITv-_BkcrD0"
         },
         {
-          "id": "d1_4",
-          "name": "Partial Wall Slides",
+          "id": "d1_3b",
+          "name": "Seated Knee Extensions",
           "phase": "main",
-          "position": "Wall",
-          "sets": 2,
+          "position": "Chair",
+          "sets": 3,
           "getReadySec": 5,
           "restSec": 90,
           "steps": [
             {
               "type": "time",
-              "durationSec": 30,
-              "targetHint": "Small Wall Slide"
+              "durationSec": 25,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "2s Squeeze at Top"
             }
           ],
-          "images": [
-            "images/exercises/partial-wall-slides.jpg"
-          ],
-          "youtubeUrl": "https://www.youtube.com/watch?v=l3m0A6Bmgmc"
+          "images": [],
+          "youtubeUrl": "https://www.youtube.com/watch?v=1Ru1bXRM2pM"
         },
         {
-          "id": "d1_5",
+          "id": "d1_4",
           "name": "Supported Standing Glute Kickbacks",
           "phase": "main",
           "position": "Chair-Back",
-          "sets": 2,
+          "sets": 3,
           "getReadySec": 5,
           "restSec": 90,
           "steps": [
@@ -111,11 +159,11 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=cN37beUR2dg"
         },
         {
-          "id": "d1_6",
+          "id": "d1_5",
           "name": "Supported Calf Raises and Tandem Balance",
           "phase": "main",
           "position": "Chair-Back",
-          "sets": 2,
+          "sets": 3,
           "getReadySec": 5,
           "restSec": 90,
           "steps": [
@@ -138,7 +186,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=MW2WG5l-fYE"
         },
         {
-          "id": "d1_7",
+          "id": "d1_6",
           "name": "Supported Calf Stretch",
           "phase": "cooldown",
           "position": "Chair-Back",
@@ -159,7 +207,28 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=tUA4MO1kXV8"
         },
         {
-          "id": "d1_8",
+          "id": "d1_6b",
+          "name": "Seated Hamstring Stretch",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 25,
+              "perSide": true,
+              "switchBufferSec": 5
+            }
+          ],
+          "images": [
+            "images/exercises/seated-hamstring-stretch.svg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
+        },
+        {
+          "id": "d1_7",
           "name": "Slow Nasal Breathing",
           "phase": "cooldown",
           "position": "Chair",
@@ -179,9 +248,28 @@
     {
       "id": "day_2",
       "dayNumber": 2,
-      "title": "Posture, Side Glutes & Core",
-      "subtitle": "Chair & Firm Bed • ~22 min",
+      "title": "Posture, Cardio & Core",
+      "subtitle": "Chair & Firm Bed • ~30 min",
       "exercises": [
+        {
+          "id": "d2_1a",
+          "name": "Seated Ankle Pumps and Circles",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/seated-ankle-pumps-and-circles.svg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
+        },
         {
           "id": "d2_1",
           "name": "Gentle Shoulder Rolls",
@@ -200,6 +288,26 @@
             "images/exercises/gentle-shoulder-rolls.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=XbzY45Z5DE8"
+        },
+        {
+          "id": "d2_1b",
+          "name": "Seated Chin Tucks",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "3s Gentle Hold"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chin-tucks.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
         },
         {
           "id": "d2_2",
@@ -222,30 +330,10 @@
         },
         {
           "id": "d2_3",
-          "name": "Seated Chin Tucks",
-          "phase": "main",
-          "position": "Chair",
-          "sets": 2,
-          "getReadySec": 5,
-          "restSec": 90,
-          "steps": [
-            {
-              "type": "time",
-              "durationSec": 40,
-              "targetHint": "3s Gentle Hold"
-            }
-          ],
-          "images": [
-            "images/exercises/seated-chin-tucks.jpg"
-          ],
-          "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
-        },
-        {
-          "id": "d2_4",
           "name": "Seated W Scapular Squeezes",
           "phase": "main",
           "position": "Chair",
-          "sets": 2,
+          "sets": 3,
           "getReadySec": 5,
           "restSec": 90,
           "steps": [
@@ -261,11 +349,31 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=hJffqKmfnfA"
         },
         {
-          "id": "d2_5",
+          "id": "d2_3b",
+          "name": "Seated Marching (Brisk Pace)",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 90,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 150,
+              "targetHint": "Brisk Talk-Test Pace"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-marching.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=S4RnWRSZ30I"
+        },
+        {
+          "id": "d2_4",
           "name": "Bodyweight Bed Clamshells",
           "phase": "main",
           "position": "Firm Bed",
-          "sets": 2,
+          "sets": 3,
           "getReadySec": 8,
           "restSec": 90,
           "steps": [
@@ -283,11 +391,11 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=EG5_gXcfozw"
         },
         {
-          "id": "d2_6",
+          "id": "d2_5",
           "name": "Bed Supine Marching",
           "phase": "main",
           "position": "Firm Bed",
-          "sets": 2,
+          "sets": 3,
           "getReadySec": 8,
           "restSec": 90,
           "steps": [
@@ -303,7 +411,7 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=4Xx3Ibpn83A"
         },
         {
-          "id": "d2_7",
+          "id": "d2_6",
           "name": "Seated Hamstring Stretch",
           "phase": "cooldown",
           "position": "Chair",
@@ -324,10 +432,474 @@
           "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
         },
         {
-          "id": "d2_8",
+          "id": "d2_6b",
+          "name": "Seated Chest Stretch",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Hold Chair Sides"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chest-stretch.webp"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=EMkFFRKLkqM"
+        },
+        {
+          "id": "d2_7",
           "name": "Slow Nasal Breathing",
           "phase": "cooldown",
           "position": "Chair or Bed",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 0,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": []
+        }
+      ]
+    },
+    {
+      "id": "day_3",
+      "dayNumber": 3,
+      "title": "Chair & Bed Strength",
+      "subtitle": "Quads, Glutes & Posture • ~30 min",
+      "exercises": [
+        {
+          "id": "d3_1",
+          "name": "Seated Ankle Pumps and Circles",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/seated-ankle-pumps-and-circles.svg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
+        },
+        {
+          "id": "d3_1b",
+          "name": "Gentle Shoulder Rolls",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/gentle-shoulder-rolls.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=XbzY45Z5DE8"
+        },
+        {
+          "id": "d3_2",
+          "name": "Seated Chin Tucks",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60,
+              "targetHint": "3s Gentle Hold"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chin-tucks.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
+        },
+        {
+          "id": "d3_2b",
+          "name": "Seated Grow Tall Breathing",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 30,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/seated-grow-tall-breathing.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=9jpchJcKivk"
+        },
+        {
+          "id": "d3_3",
+          "name": "Seated Knee Extensions",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 90,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 25,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "2s Squeeze at Top"
+            }
+          ],
+          "images": [],
+          "youtubeUrl": "https://www.youtube.com/watch?v=1Ru1bXRM2pM"
+        },
+        {
+          "id": "d3_4",
+          "name": "Seated W Scapular Squeezes",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 90,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "2s Squeeze"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-w-scapular-squeezes.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=hJffqKmfnfA"
+        },
+        {
+          "id": "d3_5",
+          "name": "Bed Glute Bridges",
+          "phase": "main",
+          "position": "Firm Bed",
+          "sets": 3,
+          "getReadySec": 8,
+          "restSec": 90,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Mini 1-2 Inch Lift"
+            }
+          ],
+          "images": [
+            "images/exercises/bed-glute-bridges.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=PhTDzR0TpZs"
+        },
+        {
+          "id": "d3_6",
+          "name": "Bed Supine Marching",
+          "phase": "main",
+          "position": "Firm Bed",
+          "sets": 3,
+          "getReadySec": 8,
+          "restSec": 90,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Alternate Slowly"
+            }
+          ],
+          "images": [
+            "images/exercises/bed-supine-marching.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=4Xx3Ibpn83A"
+        },
+        {
+          "id": "d3_7",
+          "name": "Seated Chest Stretch",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Hold Chair Sides"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chest-stretch.webp"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=EMkFFRKLkqM"
+        },
+        {
+          "id": "d3_7b",
+          "name": "Seated Hamstring Stretch",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 25,
+              "perSide": true,
+              "switchBufferSec": 5
+            }
+          ],
+          "images": [
+            "images/exercises/seated-hamstring-stretch.svg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
+        },
+        {
+          "id": "d3_8",
+          "name": "Slow Nasal Breathing",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 0,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": []
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "dayNumber": 4,
+      "title": "Active Recovery & Mobility",
+      "subtitle": "Chair Mobility • ~13 min (+ 30-35 min Walk)",
+      "exercises": [
+        {
+          "id": "rec_1",
+          "name": "Seated Ankle Pumps and Circles",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/seated-ankle-pumps-and-circles.svg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
+        },
+        {
+          "id": "rec_2",
+          "name": "Gentle Shoulder Rolls",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/gentle-shoulder-rolls.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=XbzY45Z5DE8"
+        },
+        {
+          "id": "rec_2b",
+          "name": "Seated Arm Circles",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Small Low Circles"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-arm-circles.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=140RTNMciH8"
+        },
+        {
+          "id": "rec_2c",
+          "name": "Seated Grow Tall Breathing",
+          "phase": "warmup",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/seated-grow-tall-breathing.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=9jpchJcKivk"
+        },
+        {
+          "id": "rec_3",
+          "name": "Seated Marching",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 20,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60
+            }
+          ],
+          "images": [
+            "images/exercises/seated-marching.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=S4RnWRSZ30I"
+        },
+        {
+          "id": "rec_4",
+          "name": "Seated Chin Tucks",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 20,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "3s Gentle Hold"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chin-tucks.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
+        },
+        {
+          "id": "rec_5",
+          "name": "Seated Chest Stretch",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 20,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Hold Chair Sides"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chest-stretch.webp"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=EMkFFRKLkqM"
+        },
+        {
+          "id": "rec_6",
+          "name": "Seated Thoracic Extension",
+          "phase": "main",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 20,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Arms Crossed Over Chest"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-thoracic-extension.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=VH16GqIiy7Q"
+        },
+        {
+          "id": "rec_7",
+          "name": "Supported Calf Stretch",
+          "phase": "cooldown",
+          "position": "Chair-Back",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 25,
+              "perSide": true,
+              "switchBufferSec": 5
+            }
+          ],
+          "images": [
+            "images/exercises/supported-calf-stretch.jpg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=tUA4MO1kXV8"
+        },
+        {
+          "id": "rec_8",
+          "name": "Seated Hamstring Stretch",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 25,
+              "perSide": true,
+              "switchBufferSec": 5
+            }
+          ],
+          "images": [
+            "images/exercises/seated-hamstring-stretch.svg"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
+        },
+        {
+          "id": "rec_9",
+          "name": "Slow Nasal Breathing",
+          "phase": "cooldown",
+          "position": "Chair",
           "sets": 1,
           "getReadySec": 5,
           "restSec": 0,

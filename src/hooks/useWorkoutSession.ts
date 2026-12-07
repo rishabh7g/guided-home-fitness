@@ -22,6 +22,7 @@ import {
 import {
   clearCheckpoint,
   getScheduledDayId,
+  getWeekdayScheduledDayId,
   loadSameDayCheckpoint,
   rotateToNextDay,
   saveCheckpoint,
@@ -36,6 +37,8 @@ export interface WorkoutSessionController {
   days: WorkoutDay[];
   scheduledDay: WorkoutDay;
   activeDay: WorkoutDay;
+  isWeekdayLocked: boolean;
+  isRestDay: boolean;
   cursor: SessionCursor | null;
   currentExercise: ExerciseItem | null;
   currentStep: ExerciseStep | null;
@@ -67,10 +70,16 @@ export interface WorkoutSessionController {
 export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionController {
   const profileId = profile.id;
   const days = profile.days;
+  const isWeekdayLocked = profile.scheduleMode === 'weekday' && Boolean(profile.weeklySchedule);
+  const weekdayTarget = getWeekdayScheduledDayId(profile);
+  const isRestDay = isWeekdayLocked && weekdayTarget === 'rest';
 
-  const [scheduledDayId, setScheduledDayIdState] = useState<string>(() =>
-    getScheduledDayId(profileId, days)
-  );
+  const [scheduledDayId, setScheduledDayIdState] = useState<string>(() => {
+    if (isWeekdayLocked && weekdayTarget && weekdayTarget !== 'rest') {
+      return weekdayTarget;
+    }
+    return getScheduledDayId(profileId, days);
+  });
   const [checkpoint, setCheckpoint] = useState<ActiveSessionCheckpoint | null>(() =>
     loadSameDayCheckpoint(profileId, days)
   );
@@ -185,8 +194,10 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
         releaseWakeLock();
         clearCheckpoint(profileId);
         setCheckpoint(null);
-        const nextId = rotateToNextDay(profileId, days, day.id);
-        setScheduledDayIdState(nextId);
+        if (!isWeekdayLocked) {
+          const nextId = rotateToNextDay(profileId, days, day.id);
+          setScheduledDayIdState(nextId);
+        }
         announceStage(day, nextCursor);
         return;
       }
@@ -213,7 +224,7 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
 
       announceStage(day, nextCursor, overrideDurationSec !== undefined);
     },
-    [announceStage, days, profileId]
+    [announceStage, days, isWeekdayLocked, profileId]
   );
 
   const handleTimerComplete = useCallback(() => {
@@ -290,14 +301,14 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
   }, [profileId, startWorkout]);
 
   const switchScheduledDay = useCallback(() => {
-    if (days.length < 2) return;
+    if (isWeekdayLocked || days.length < 2) return;
     const idx = days.findIndex((d) => d.id === scheduledDay.id);
     const nextDay = days[(idx + 1) % days.length];
     setScheduledDayId(profileId, nextDay.id);
     setScheduledDayIdState(nextDay.id);
     clearCheckpoint(profileId);
     setCheckpoint(null);
-  }, [days, profileId, scheduledDay.id]);
+  }, [days, isWeekdayLocked, profileId, scheduledDay.id]);
 
   const completeRepStep = useCallback(() => {
     unlockAudio();
@@ -388,14 +399,25 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
   const upNextPreview = cursor ? getUpNextPreview(activeDay, cursor) : null;
 
   const nextQueuedDay = useMemo(() => {
+    if (isWeekdayLocked) {
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      const tomorrowId = getWeekdayScheduledDayId(profile, tomorrow);
+      if (tomorrowId && tomorrowId !== 'rest') {
+        return days.find((d) => d.id === tomorrowId) ?? scheduledDay;
+      }
+      return scheduledDay;
+    }
     const idx = days.findIndex((d) => d.id === scheduledDay.id);
     return days[(idx + 1) % days.length] ?? days[0];
-  }, [days, scheduledDay.id]);
+  }, [days, isWeekdayLocked, profile, scheduledDay]);
 
   return {
     days,
     scheduledDay,
     activeDay,
+    isWeekdayLocked,
+    isRestDay,
     cursor,
     currentExercise,
     currentStep,

@@ -29,6 +29,8 @@ function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
         profile={profile}
         scheduledDay={session.scheduledDay}
         nextOtherDay={session.nextQueuedDay}
+        isWeekdayLocked={session.isWeekdayLocked}
+        isRestDay={session.isRestDay}
         checkpoint={session.checkpoint}
         onStart={session.startWorkout}
         onContinue={session.continueWorkout}

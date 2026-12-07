@@ -2,6 +2,17 @@ export type Phase = 'warmup' | 'main' | 'cooldown';
 
 export type Position = string;
 
+export type Weekday =
+  | 'sunday'
+  | 'monday'
+  | 'tuesday'
+  | 'wednesday'
+  | 'thursday'
+  | 'friday'
+  | 'saturday';
+
+export type ScheduleMode = 'weekday' | 'rotation';
+
 export interface ExerciseStep {
   label?: string;
   type: 'time' | 'reps';
@@ -42,5 +53,7 @@ export interface WorkoutProfileSummary {
 }
 
 export interface WorkoutProfile extends WorkoutProfileSummary {
+  scheduleMode?: ScheduleMode;
+  weeklySchedule?: Record<Weekday, string>;
   days: WorkoutDay[];
 }
