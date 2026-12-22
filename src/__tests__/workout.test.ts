@@ -25,18 +25,18 @@ const profilesIndex = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/profiles/index.json'), 'utf8')
 ) as WorkoutProfileSummary[];
 
-const elenaProfile = JSON.parse(
-  readFileSync(resolve(process.cwd(), 'public/data/profiles/elena.json'), 'utf8')
+const rekhaProfile = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/profiles/rekha.json'), 'utf8')
 ) as WorkoutProfile;
 
 describe('synced profiles JSON & exercise assets', () => {
-  it('validates index.json, elena.json 4/4/3 structure, timed schema, YouTube URLs, and public/ images', () => {
+  it('validates index.json, rekha.json 4/4/3 structure, timed schema, YouTube URLs, and public/ images', () => {
     expect(profilesIndex.length).toBeGreaterThanOrEqual(1);
-    expect(profilesIndex.some((p) => p.id === 'elena')).toBe(true);
-    expect(elenaProfile.days).toHaveLength(4);
-    expect(elenaProfile.scheduleMode).toBe('weekday');
+    expect(profilesIndex.some((p) => p.id === 'rekha')).toBe(true);
+    expect(rekhaProfile.days).toHaveLength(4);
+    expect(rekhaProfile.scheduleMode).toBe('weekday');
 
-    for (const day of elenaProfile.days) {
+    for (const day of rekhaProfile.days) {
       expect(day.exercises.length).toBe(11);
       expect(day.exercises.filter((e) => e.phase === 'warmup')).toHaveLength(4);
       expect(day.exercises.filter((e) => e.phase === 'main')).toHaveLength(4);
@@ -66,7 +66,7 @@ describe('synced profiles JSON & exercise assets', () => {
 
 describe('sessionMachine state transitions', () => {
   it('walks Day 1 completely with 3x90s main sets, Left/Right flow, compound #8, and final #11 completion', () => {
-    const day1 = elenaProfile.days[0];
+    const day1 = rekhaProfile.days[0];
     let cursor = createInitialCursor(day1);
     const trace: string[] = [];
 
@@ -137,7 +137,7 @@ describe('sessionMachine state transitions', () => {
   });
 
   it('walks Day 2 completely including Firm Bed position transition preview during rest', () => {
-    const day2 = elenaProfile.days[1];
+    const day2 = rekhaProfile.days[1];
     let cursor = createInitialCursor(day2);
     let sawMoveToFirmBedPreview = false;
 
@@ -158,7 +158,7 @@ describe('sessionMachine state transitions', () => {
   });
 
   it('stepBackCursor rewinds cleanly across Left/Right and timed stages and returns null at start', () => {
-    const day1 = elenaProfile.days[0];
+    const day1 = rekhaProfile.days[0];
     let cursor = createInitialCursor(day1);
 
     expect(stepBackCursor(day1, cursor)).toBeNull();
@@ -191,25 +191,25 @@ describe('per-profile storage rotation, weekday mapping, and same-day checkpoint
     window.localStorage.clear();
   });
 
-  it('maps Elena weekday schedule accurately across all 7 days of the week', () => {
-    expect(getWeekdayScheduledDayId(elenaProfile, new Date(2026, 11, 7))).toBe('day_1'); // Mon
-    expect(getWeekdayScheduledDayId(elenaProfile, new Date(2026, 11, 8))).toBe('recovery'); // Tue
-    expect(getWeekdayScheduledDayId(elenaProfile, new Date(2026, 11, 9))).toBe('day_2'); // Wed
-    expect(getWeekdayScheduledDayId(elenaProfile, new Date(2026, 11, 10))).toBe('recovery'); // Thu
-    expect(getWeekdayScheduledDayId(elenaProfile, new Date(2026, 11, 11))).toBe('day_3'); // Fri
-    expect(getWeekdayScheduledDayId(elenaProfile, new Date(2026, 11, 12))).toBe('recovery'); // Sat
-    expect(getWeekdayScheduledDayId(elenaProfile, new Date(2026, 11, 13))).toBe('rest'); // Sun
+  it('maps Rekha weekday schedule accurately across all 7 days of the week', () => {
+    expect(getWeekdayScheduledDayId(rekhaProfile, new Date(2026, 11, 7))).toBe('day_1'); // Mon
+    expect(getWeekdayScheduledDayId(rekhaProfile, new Date(2026, 11, 8))).toBe('recovery'); // Tue
+    expect(getWeekdayScheduledDayId(rekhaProfile, new Date(2026, 11, 9))).toBe('day_2'); // Wed
+    expect(getWeekdayScheduledDayId(rekhaProfile, new Date(2026, 11, 10))).toBe('recovery'); // Thu
+    expect(getWeekdayScheduledDayId(rekhaProfile, new Date(2026, 11, 11))).toBe('day_3'); // Fri
+    expect(getWeekdayScheduledDayId(rekhaProfile, new Date(2026, 11, 12))).toBe('recovery'); // Sat
+    expect(getWeekdayScheduledDayId(rekhaProfile, new Date(2026, 11, 13))).toBe('rest'); // Sun
   });
 
   it('isolates scheduled day rotation and checkpoints across profiles', () => {
-    expect(getScheduledDayId('elena', elenaProfile.days)).toBe('day_1');
-    expect(getScheduledDayId('other', elenaProfile.days)).toBe('day_1');
+    expect(getScheduledDayId('rekha', rekhaProfile.days)).toBe('day_1');
+    expect(getScheduledDayId('other', rekhaProfile.days)).toBe('day_1');
 
-    rotateToNextDay('elena', elenaProfile.days, 'day_1');
-    expect(getScheduledDayId('elena', elenaProfile.days)).toBe('day_2');
-    expect(getScheduledDayId('other', elenaProfile.days)).toBe('day_1');
+    rotateToNextDay('rekha', rekhaProfile.days, 'day_1');
+    expect(getScheduledDayId('rekha', rekhaProfile.days)).toBe('day_2');
+    expect(getScheduledDayId('other', rekhaProfile.days)).toBe('day_1');
 
-    const afterRecovery = rotateToNextDay('elena', elenaProfile.days, 'recovery');
+    const afterRecovery = rotateToNextDay('rekha', rekhaProfile.days, 'recovery');
     expect(afterRecovery).toBe('day_1');
   });
 
@@ -226,18 +226,18 @@ describe('per-profile storage rotation, weekday mapping, and same-day checkpoint
       stage: 'active' as const,
     };
 
-    saveCheckpoint('elena', { cursor, remainingSec: 22, elapsedSec: 320 }, today);
-    expect(loadSameDayCheckpoint('elena', elenaProfile.days, today)?.cursor.exerciseIndex).toBe(4);
-    expect(loadSameDayCheckpoint('other', elenaProfile.days, today)).toBeNull();
+    saveCheckpoint('rekha', { cursor, remainingSec: 22, elapsedSec: 320 }, today);
+    expect(loadSameDayCheckpoint('rekha', rekhaProfile.days, today)?.cursor.exerciseIndex).toBe(4);
+    expect(loadSameDayCheckpoint('other', rekhaProfile.days, today)).toBeNull();
 
     const tomorrow = new Date(2026, 11, 8, 9, 0, 0);
-    expect(loadSameDayCheckpoint('elena', elenaProfile.days, tomorrow)).toBeNull();
+    expect(loadSameDayCheckpoint('rekha', rekhaProfile.days, tomorrow)).toBeNull();
 
-    saveCheckpoint('elena', { cursor, remainingSec: 30, elapsedSec: 120 }, yesterday);
-    expect(loadSameDayCheckpoint('elena', elenaProfile.days, today)).toBeNull();
+    saveCheckpoint('rekha', { cursor, remainingSec: 30, elapsedSec: 120 }, yesterday);
+    expect(loadSameDayCheckpoint('rekha', rekhaProfile.days, today)).toBeNull();
 
     window.localStorage.setItem(
-      'ghf_profile_elena_active_session',
+      'ghf_profile_rekha_active_session',
       JSON.stringify({
         cursor: { ...cursor, side: 'side_1' },
         remainingSec: 20,
@@ -245,8 +245,8 @@ describe('per-profile storage rotation, weekday mapping, and same-day checkpoint
         savedDate: '2026-12-07',
       })
     );
-    expect(loadSameDayCheckpoint('elena', elenaProfile.days, today)).toBeNull();
+    expect(loadSameDayCheckpoint('rekha', rekhaProfile.days, today)).toBeNull();
 
-    clearCheckpoint('elena');
+    clearCheckpoint('rekha');
   });
 });

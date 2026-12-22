@@ -1,7 +1,7 @@
 {
-  "id": "elena",
-  "name": "Elena",
-  "avatarInitials": "EL",
+  "id": "rekha",
+  "name": "Rekha",
+  "avatarInitials": "RE",
   "tagline": "Home Chair & Bed • 3 Strength + 3 Recovery",
   "daysCount": 4,
   "scheduleMode": "weekday",
@@ -36,7 +36,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-ankle-pumps-and-circles.svg"
+            "images/exercises/seated-ankle-pumps-and-circles.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
         },
@@ -134,7 +134,9 @@
               "targetHint": "2s Squeeze at Top"
             }
           ],
-          "images": [],
+          "images": [
+            "images/exercises/seated-knee-extensions.png"
+          ],
           "youtubeUrl": "https://www.youtube.com/watch?v=1Ru1bXRM2pM"
         },
         {
@@ -202,7 +204,7 @@
             }
           ],
           "images": [
-            "images/exercises/supported-calf-stretch.jpg"
+            "images/exercises/supported-calf-stretch.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=tUA4MO1kXV8"
         },
@@ -223,7 +225,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-hamstring-stretch.svg"
+            "images/exercises/seated-hamstring-stretch.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
         },
@@ -266,7 +268,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-ankle-pumps-and-circles.svg"
+            "images/exercises/seated-ankle-pumps-and-circles.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
         },
@@ -305,7 +307,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-chin-tucks.jpg"
+            "images/exercises/seated-chin-tucks.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
         },
@@ -344,7 +346,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-w-scapular-squeezes.jpg"
+            "images/exercises/seated-w-scapular-squeezes.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=hJffqKmfnfA"
         },
@@ -386,7 +388,7 @@
             }
           ],
           "images": [
-            "images/exercises/bodyweight-bed-clamshells.jpg"
+            "images/exercises/bodyweight-bed-clamshells.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=EG5_gXcfozw"
         },
@@ -427,7 +429,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-hamstring-stretch.svg"
+            "images/exercises/seated-hamstring-stretch.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
         },
@@ -447,7 +449,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-chest-stretch.webp"
+            "images/exercises/seated-chest-stretch.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=EMkFFRKLkqM"
         },
@@ -490,7 +492,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-ankle-pumps-and-circles.svg"
+            "images/exercises/seated-ankle-pumps-and-circles.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
         },
@@ -529,7 +531,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-chin-tucks.jpg"
+            "images/exercises/seated-chin-tucks.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
         },
@@ -569,7 +571,9 @@
               "targetHint": "2s Squeeze at Top"
             }
           ],
-          "images": [],
+          "images": [
+            "images/exercises/seated-knee-extensions.png"
+          ],
           "youtubeUrl": "https://www.youtube.com/watch?v=1Ru1bXRM2pM"
         },
         {
@@ -588,7 +592,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-w-scapular-squeezes.jpg"
+            "images/exercises/seated-w-scapular-squeezes.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=hJffqKmfnfA"
         },
@@ -608,7 +612,7 @@
             }
           ],
           "images": [
-            "images/exercises/bed-glute-bridges.jpg"
+            "images/exercises/bed-glute-bridges.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=PhTDzR0TpZs"
         },
@@ -648,7 +652,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-chest-stretch.webp"
+            "images/exercises/seated-chest-stretch.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=EMkFFRKLkqM"
         },
@@ -669,7 +673,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-hamstring-stretch.svg"
+            "images/exercises/seated-hamstring-stretch.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
         },
@@ -712,7 +716,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-ankle-pumps-and-circles.svg"
+            "images/exercises/seated-ankle-pumps-and-circles.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
         },
@@ -809,7 +813,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-chin-tucks.jpg"
+            "images/exercises/seated-chin-tucks.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=7rnlAVhAK-8"
         },
@@ -829,7 +833,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-chest-stretch.webp"
+            "images/exercises/seated-chest-stretch.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=EMkFFRKLkqM"
         },
@@ -849,7 +853,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-thoracic-extension.png"
+            "images/exercises/seated-thoracic-extension.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=VH16GqIiy7Q"
         },
@@ -870,7 +874,7 @@
             }
           ],
           "images": [
-            "images/exercises/supported-calf-stretch.jpg"
+            "images/exercises/supported-calf-stretch.png"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=tUA4MO1kXV8"
         },
@@ -891,7 +895,7 @@
             }
           ],
           "images": [
-            "images/exercises/seated-hamstring-stretch.svg"
+            "images/exercises/seated-hamstring-stretch.jpg"
           ],
           "youtubeUrl": "https://www.youtube.com/watch?v=u55F2jOzBVI"
         },

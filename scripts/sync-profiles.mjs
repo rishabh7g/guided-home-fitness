@@ -42,8 +42,10 @@ const profileFiles = clientFolders
   .filter((filePath) => existsSync(filePath));
 
 if (profileFiles.length === 0) {
-  console.error(`No profile.json files found under ${CLIENTS_DIR}`);
-  process.exit(1);
+  console.log(
+    `No profile.json files found under ${CLIENTS_DIR}; keeping existing public/data/profiles.`
+  );
+  process.exit(0);
 }
 
 rmSync(PUBLIC_PROFILES_DIR, { recursive: true, force: true });

@@ -1,0 +1,921 @@
+{
+  "id": "kul",
+  "name": "Kul",
+  "avatarInitials": "KU",
+  "tagline": "Gym + Bands • Strength, Balance & Spine Care",
+  "daysCount": 4,
+  "scheduleMode": "weekday",
+  "weeklySchedule": {
+    "monday": "day_1",
+    "tuesday": "recovery",
+    "wednesday": "day_2",
+    "thursday": "recovery",
+    "friday": "day_3",
+    "saturday": "recovery",
+    "sunday": "rest"
+  },
+  "days": [
+    {
+      "id": "day_1",
+      "dayNumber": 1,
+      "title": "Lower Body & Ankle Stability",
+      "subtitle": "Gym • ~30–35 min",
+      "exercises": [
+        {
+          "id": "k1_1",
+          "name": "Brisk Treadmill Walk",
+          "phase": "warmup",
+          "position": "Treadmill",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 120,
+              "targetHint": "Easy Pace • Warm Up"
+            }
+          ],
+          "images": [
+            "images/exercises/brisk-treadmill-walk.jpg"
+          ]
+        },
+        {
+          "id": "k1_2",
+          "name": "Half-Kneeling Ankle Dorsiflexion (Knee-to-Wall)",
+          "phase": "warmup",
+          "position": "Wall & Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Heel Down • Gentle Drive"
+            }
+          ],
+          "images": [
+            "images/exercises/half-kneeling-ankle-dorsiflexion-knee-to-wall.jpg"
+          ]
+        },
+        {
+          "id": "k1_3",
+          "name": "Bodyweight Glute Bridges",
+          "phase": "warmup",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Neutral Spine • Squeeze Glutes"
+            }
+          ],
+          "images": [
+            "images/exercises/bodyweight-glute-bridges.jpg"
+          ]
+        },
+        {
+          "id": "k1_4",
+          "name": "Bird-Dog",
+          "phase": "warmup",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 20,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Brace Core • Flat Back"
+            }
+          ],
+          "images": [
+            "images/exercises/bird-dog.png"
+          ]
+        },
+        {
+          "id": "k1_5",
+          "name": "Dumbbell Goblet Squat",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "10–12 Reps",
+              "targetHint": "Chest Tall • Controlled Lower"
+            }
+          ],
+          "images": [
+            "images/exercises/dumbbell-goblet-squat.png"
+          ]
+        },
+        {
+          "id": "k1_6",
+          "name": "Dumbbell Glute Bridge",
+          "phase": "main",
+          "position": "Floor Mat",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "12–15 Reps",
+              "targetHint": "Drive Through Heels • 2s Hold"
+            }
+          ],
+          "images": [
+            "images/exercises/dumbbell-glute-bridge.png"
+          ]
+        },
+        {
+          "id": "k1_7",
+          "name": "Dumbbell Reverse Lunge",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "8–10 Reps / Side",
+              "targetHint": "Hold Support If Needed"
+            }
+          ],
+          "images": [
+            "images/exercises/dumbbell-reverse-lunge.jpg"
+          ]
+        },
+        {
+          "id": "k1_8",
+          "name": "Standing Dumbbell Calf Raise",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 45,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "12–15 Reps",
+              "targetHint": "Slow Lower • Ankle Control"
+            }
+          ],
+          "images": [
+            "images/exercises/standing-dumbbell-calf-raise.jpg"
+          ]
+        },
+        {
+          "id": "k1_9",
+          "name": "Kneeling Hip Flexor Stretch",
+          "phase": "cooldown",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Tuck Pelvis • Tall Spine"
+            }
+          ],
+          "images": [
+            "images/exercises/kneeling-hip-flexor-stretch.jpg"
+          ]
+        },
+        {
+          "id": "k1_10",
+          "name": "Lying Figure-4 Glute Stretch",
+          "phase": "cooldown",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Relax Hips & Lower Back"
+            }
+          ],
+          "images": [
+            "images/exercises/lying-figure-4-glute-stretch.jpg"
+          ]
+        },
+        {
+          "id": "k1_11",
+          "name": "90-90 Supine Breathing",
+          "phase": "cooldown",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 0,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60,
+              "targetHint": "Slow Exhales • Unwind Spine"
+            }
+          ],
+          "images": [
+            "images/exercises/90-90-supine-breathing.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day_2",
+      "dayNumber": 2,
+      "title": "Upper Posture & Core",
+      "subtitle": "Gym • ~30–35 min",
+      "exercises": [
+        {
+          "id": "k2_1",
+          "name": "Seated Arm Circles",
+          "phase": "warmup",
+          "position": "Bench / Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Smooth Circles • Both Directions"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-arm-circles.jpg"
+          ]
+        },
+        {
+          "id": "k2_2",
+          "name": "Band Pull-Aparts",
+          "phase": "warmup",
+          "position": "Standing",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Shoulders Down • Squeeze Back"
+            }
+          ],
+          "images": [
+            "images/exercises/band-pull-aparts.jpg"
+          ]
+        },
+        {
+          "id": "k2_3",
+          "name": "Thoracic Rotations - Quadruped",
+          "phase": "warmup",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Rotate Mid-Back • Easy Breath"
+            }
+          ],
+          "images": [
+            "images/exercises/thoracic-rotations-quadruped.jpg"
+          ]
+        },
+        {
+          "id": "k2_4",
+          "name": "Quadruped Wrist Prep Sequence",
+          "phase": "warmup",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 20,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Sarangi Wrist & Forearm Prep"
+            }
+          ],
+          "images": [
+            "images/exercises/quadruped-wrist-prep-sequence.jpg"
+          ]
+        },
+        {
+          "id": "k2_5",
+          "name": "Chest-Supported Dumbbell Row",
+          "phase": "main",
+          "position": "Incline Bench",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "10–12 Reps",
+              "targetHint": "Spine Supported • Pause at Top"
+            }
+          ],
+          "images": [
+            "images/exercises/chest-supported-dumbbell-row.png"
+          ]
+        },
+        {
+          "id": "k2_6",
+          "name": "Dumbbell Floor Press",
+          "phase": "main",
+          "position": "Floor Mat",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "10–12 Reps",
+              "targetHint": "Back Neutral • Soft Elbow Touch"
+            }
+          ],
+          "images": [
+            "images/exercises/dumbbell-floor-press.webp"
+          ]
+        },
+        {
+          "id": "k2_7",
+          "name": "Face Pulls (Cable or Band)",
+          "phase": "main",
+          "position": "Cable / Band",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 45,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "12–15 Reps",
+              "targetHint": "Pull to Forehead • Elbows High"
+            }
+          ],
+          "images": [
+            "images/exercises/face-pulls-cable-or-band.jpg"
+          ]
+        },
+        {
+          "id": "k2_8",
+          "name": "Pallof Press (Cable or Band)",
+          "phase": "main",
+          "position": "Cable / Band",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 45,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "10 Reps / Side",
+              "targetHint": "Anti-Rotation • Tall Posture"
+            }
+          ],
+          "images": [
+            "images/exercises/pallof-press-cable-or-band.jpg"
+          ]
+        },
+        {
+          "id": "k2_9",
+          "name": "Doorway Pectoral Stretch",
+          "phase": "cooldown",
+          "position": "Doorway / Rack",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Gentle Chest Open • Breathe"
+            }
+          ],
+          "images": [
+            "images/exercises/doorway-pectoral-stretch.jpg"
+          ]
+        },
+        {
+          "id": "k2_10",
+          "name": "Seated Upper Trap Stretch",
+          "phase": "cooldown",
+          "position": "Bench / Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Release Neck & Bow Shoulder"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-upper-trap-stretch.jpg"
+          ]
+        },
+        {
+          "id": "k2_11",
+          "name": "Standing Deep Breathing",
+          "phase": "cooldown",
+          "position": "Standing",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 0,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60,
+              "targetHint": "Slow Nasal Breaths • Relax"
+            }
+          ],
+          "images": [
+            "images/exercises/standing-deep-breathing.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "day_3",
+      "dayNumber": 3,
+      "title": "Full-Body Balance & Cardio",
+      "subtitle": "Gym • ~30–35 min",
+      "exercises": [
+        {
+          "id": "k3_1",
+          "name": "Step Jacks & High-Knee March",
+          "phase": "warmup",
+          "position": "Standing",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 60,
+              "targetHint": "Light Bounce • Raise Heart Rate"
+            }
+          ],
+          "images": [
+            "images/exercises/step-jacks-high-knee-march.jpg"
+          ]
+        },
+        {
+          "id": "k3_2",
+          "name": "Cat-Cow",
+          "phase": "warmup",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Gentle Spine Wave • Slow Breath"
+            }
+          ],
+          "images": [
+            "images/exercises/cat-cow.jpg"
+          ]
+        },
+        {
+          "id": "k3_3",
+          "name": "World's Greatest Stretch",
+          "phase": "warmup",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Hips & Mid-Back Mobility"
+            }
+          ],
+          "images": [
+            "images/exercises/world-s-greatest-stretch.jpg"
+          ]
+        },
+        {
+          "id": "k3_4",
+          "name": "Mini-Band Clamshells",
+          "phase": "warmup",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 20,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Wake Up Lateral Glutes"
+            }
+          ],
+          "images": [
+            "images/exercises/mini-band-clamshells.jpg"
+          ]
+        },
+        {
+          "id": "k3_5",
+          "name": "Single-Leg Romanian Deadlift (Dumbbell)",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "8–10 Reps / Side",
+              "targetHint": "Flat Back • Use Wall Support"
+            }
+          ],
+          "images": [
+            "images/exercises/single-leg-romanian-deadlift-dumbbell.jpg"
+          ]
+        },
+        {
+          "id": "k3_6",
+          "name": "Seated Cable Row",
+          "phase": "main",
+          "position": "Cable Station",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "10–12 Reps",
+              "targetHint": "Chest Tall • No Lower-Back Swing"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-cable-row.jpg"
+          ]
+        },
+        {
+          "id": "k3_7",
+          "name": "Dead Bugs",
+          "phase": "main",
+          "position": "Floor Mat",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 45,
+          "steps": [
+            {
+              "type": "reps",
+              "repsLabel": "8–10 Reps / Side",
+              "targetHint": "Press Low Back Into Mat"
+            }
+          ],
+          "images": [
+            "images/exercises/dead-bugs.jpg"
+          ]
+        },
+        {
+          "id": "k3_8",
+          "name": "Heavy Dumbbell Farmer's Carry",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 3,
+          "getReadySec": 5,
+          "restSec": 60,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Brisk Tall Walk • Braced Core"
+            }
+          ],
+          "images": [
+            "images/exercises/heavy-dumbbell-farmer-s-carry.png"
+          ]
+        },
+        {
+          "id": "k3_9",
+          "name": "Seated Hamstring Stretch",
+          "phase": "cooldown",
+          "position": "Bench / Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Flat Back • Gentle Hinge"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-hamstring-stretch.jpg"
+          ]
+        },
+        {
+          "id": "k3_10",
+          "name": "Child's Pose",
+          "phase": "cooldown",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Decompress Lower Back"
+            }
+          ],
+          "images": [
+            "images/exercises/child-s-pose.jpg"
+          ]
+        },
+        {
+          "id": "k3_11",
+          "name": "Supine Spinal Twist",
+          "phase": "cooldown",
+          "position": "Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 0,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Easy Range • Stay Relaxed"
+            }
+          ],
+          "images": [
+            "images/exercises/supine-spinal-twist.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "dayNumber": 4,
+      "title": "Active Recovery & Sarangi Mobility",
+      "subtitle": "Home & Band • ~15 min (+ 25–30 min Walk)",
+      "exercises": [
+        {
+          "id": "kr_1",
+          "name": "Plantar Fascia & Calf Release",
+          "phase": "warmup",
+          "position": "Floor / Wall",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Loosen Feet & Ankles"
+            }
+          ],
+          "images": [
+            "images/exercises/plantar-fascia-calf-release.jpg"
+          ]
+        },
+        {
+          "id": "kr_2",
+          "name": "Half-Kneeling Ankle Dorsiflexion (Knee-to-Wall)",
+          "phase": "warmup",
+          "position": "Wall & Floor Mat",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Smooth Knee Over Toes"
+            }
+          ],
+          "images": [
+            "images/exercises/half-kneeling-ankle-dorsiflexion-knee-to-wall.jpg"
+          ]
+        },
+        {
+          "id": "kr_3",
+          "name": "Upper Trap & Levator Scapulae Wall Release",
+          "phase": "warmup",
+          "position": "Wall",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Ease Desk & Sarangi Tension"
+            }
+          ],
+          "images": [
+            "images/exercises/upper-trap-levator-scapulae-wall-release.jpg"
+          ]
+        },
+        {
+          "id": "kr_4",
+          "name": "Forearm Flexor & Extensor Release",
+          "phase": "warmup",
+          "position": "Floor / Table",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Relax Fingering & Bow Forearms"
+            }
+          ],
+          "images": [
+            "images/exercises/forearm-flexor-extensor-release.jpg"
+          ]
+        },
+        {
+          "id": "kr_5",
+          "name": "Mini-Band Lateral Monster Walks",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 2,
+          "getReadySec": 5,
+          "restSec": 30,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Glute Medius • Knee Alignment"
+            }
+          ],
+          "images": [
+            "images/exercises/mini-band-lateral-monster-walks.jpg"
+          ]
+        },
+        {
+          "id": "kr_6",
+          "name": "Wall Slides with Serratus Push",
+          "phase": "main",
+          "position": "Wall",
+          "sets": 2,
+          "getReadySec": 5,
+          "restSec": 30,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Smooth Shoulder Glide"
+            }
+          ],
+          "images": [
+            "images/exercises/wall-slides-with-serratus-push.jpg"
+          ]
+        },
+        {
+          "id": "kr_7",
+          "name": "Band Pull-Aparts",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 2,
+          "getReadySec": 5,
+          "restSec": 30,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Open Chest • Reset Posture"
+            }
+          ],
+          "images": [
+            "images/exercises/band-pull-aparts.jpg"
+          ]
+        },
+        {
+          "id": "kr_8",
+          "name": "Dumbbell Suitcase Carry",
+          "phase": "main",
+          "position": "Standing",
+          "sets": 2,
+          "getReadySec": 5,
+          "restSec": 30,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Light Load • Stay Tall & Level"
+            }
+          ],
+          "images": [
+            "images/exercises/dumbbell-suitcase-carry.svg"
+          ]
+        },
+        {
+          "id": "kr_9",
+          "name": "Seated Chest Stretch",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "targetHint": "Lift Chest • Relax Shoulders"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-chest-stretch.jpg"
+          ]
+        },
+        {
+          "id": "kr_10",
+          "name": "Seated Thoracic Extension",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 15,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 45,
+              "targetHint": "Support Head • Arch Upper Back"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-thoracic-extension.jpg"
+          ]
+        },
+        {
+          "id": "kr_11",
+          "name": "Seated Upper Trap Stretch",
+          "phase": "cooldown",
+          "position": "Chair",
+          "sets": 1,
+          "getReadySec": 5,
+          "restSec": 0,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 30,
+              "perSide": true,
+              "switchBufferSec": 5,
+              "targetHint": "Gentle Side Tilt • Breathe"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-upper-trap-stretch.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}

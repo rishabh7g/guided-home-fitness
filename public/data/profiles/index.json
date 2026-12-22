@@ -1,8 +1,15 @@
 [
   {
-    "id": "elena",
-    "name": "Elena",
-    "avatarInitials": "EL",
+    "id": "kul",
+    "name": "Kul",
+    "avatarInitials": "KU",
+    "tagline": "Gym + Bands • Strength, Balance & Spine Care",
+    "daysCount": 4
+  },
+  {
+    "id": "rekha",
+    "name": "Rekha",
+    "avatarInitials": "RE",
     "tagline": "Home Chair & Bed • 3 Strength + 3 Recovery",
     "daysCount": 4
   }

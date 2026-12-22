@@ -143,20 +143,20 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
     // Screen 0: Profile Selection Screen
     await expect(page.getByText('Choose Your Profile')).toBeVisible();
     await assertScreenUX(page, {
-      primaryButtonName: /Elena/i,
+      primaryButtonName: /Rekha/i,
       headingText: 'Choose Your Profile',
     });
     await captureAuditShot(page, testInfo.project.name, '00-profile-select.png');
 
-    // Select Elena -> lands on Home Screen
-    await page.getByRole('button', { name: /Elena/i }).click();
-    await expect(page.getByText(/Ready to Move, Elena\?/i)).toBeVisible();
+    // Select Rekha -> lands on Home Screen
+    await page.getByRole('button', { name: /Rekha/i }).click();
+    await expect(page.getByText(/Ready to Move, Rekha\?/i)).toBeVisible();
     await expect(page.getByText(/Today's Workout: Day 1/i)).toBeVisible();
     await expect(page.getByText(/8 guided steps/i)).toBeVisible();
 
     // Reload verifies sticky profile bypasses picker automatically
     await page.reload();
-    await expect(page.getByText(/Ready to Move, Elena\?/i)).toBeVisible();
+    await expect(page.getByText(/Ready to Move, Rekha\?/i)).toBeVisible();
 
     await assertScreenUX(page, {
       primaryButtonName: /Start Today's Workout/i,
@@ -167,7 +167,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
     // Verify Switch profile button works and returns cleanly
     await page.getByRole('button', { name: /Switch profile/i }).click();
     await expect(page.getByText('Choose Your Profile')).toBeVisible();
-    await page.getByRole('button', { name: /Elena/i }).click();
+    await page.getByRole('button', { name: /Rekha/i }).click();
 
     // #1 Seated Ankle Pumps and Circles (Get Ready -> Skip -> 60s)
     await page.getByRole('button', { name: /Start Today's Workout/i }).click();
@@ -355,11 +355,11 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
     await expect(page.getByText(/Today's Workout: Day 2/i)).toBeVisible();
   });
 
-  test('2. Direct ?profile=elena link auto-selects Elena and Back out of Ex 1 clears checkpoint', async ({
+  test('2. Direct ?profile=rekha link auto-selects Rekha and Back out of Ex 1 clears checkpoint', async ({
     page,
   }) => {
-    await page.goto('/?profile=elena');
-    await expect(page.getByText(/Ready to Move, Elena\?/i)).toBeVisible();
+    await page.goto('/?profile=rekha');
+    await expect(page.getByText(/Ready to Move, Rekha\?/i)).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
 
     await page.getByRole('button', { name: /Switch to Day 2/i }).click();
@@ -371,11 +371,11 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
     await expect(page.getByRole('button', { name: /Continue Workout/i })).toHaveCount(0);
   });
 
-  test('2b. Day 2 8-exercise flow via ?profile=elena: Chin Tucks, Move to Firm Bed, Clamshells & Continue', async ({
+  test('2b. Day 2 8-exercise flow via ?profile=rekha: Chin Tucks, Move to Firm Bed, Clamshells & Continue', async ({
     page,
   }, testInfo) => {
     await page.clock.install();
-    await page.goto('/?profile=elena');
+    await page.goto('/?profile=rekha');
 
     await page.getByRole('button', { name: /Switch to Day 2/i }).click();
     await page.getByRole('button', { name: /Start Today's Workout/i }).click();
@@ -466,11 +466,11 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
     await page.setViewportSize({ width: 375, height: 553 });
     await page.goto('/');
     await assertScreenUX(page, {
-      primaryButtonName: /Elena/i,
+      primaryButtonName: /Rekha/i,
       headingText: 'Choose Your Profile',
     });
 
-    await page.getByRole('button', { name: /Elena/i }).click();
+    await page.getByRole('button', { name: /Rekha/i }).click();
     await assertScreenUX(page, {
       primaryButtonName: /Start Today's Workout/i,
       headingText: /Chair, Wall & Standing/i,
@@ -512,13 +512,13 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
     const hasController = await page.evaluate(() => Boolean(navigator.serviceWorker.controller));
     expect(hasController).toBe(true);
 
-    // Go offline (Airplane Mode) before selecting profile or loading elena.json
+    // Go offline (Airplane Mode) before selecting profile or loading rekha.json
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByText('Choose Your Profile')).toBeVisible();
 
-    await page.getByRole('button', { name: /Elena/i }).click();
-    await expect(page.getByText(/Ready to Move, Elena\?/i)).toBeVisible();
+    await page.getByRole('button', { name: /Rekha/i }).click();
+    await expect(page.getByText(/Ready to Move, Rekha\?/i)).toBeVisible();
 
     await page.getByRole('button', { name: /Start Today's Workout/i }).click();
     await page.getByRole('button', { name: /Skip/i }).click();

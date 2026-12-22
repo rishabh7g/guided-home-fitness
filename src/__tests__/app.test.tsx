@@ -21,21 +21,21 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     vi.useRealTimers();
   });
 
-  it('shows ProfileSelectScreen on first visit, loads Elena upon tap, and allows switching back', async () => {
+  it('shows ProfileSelectScreen on first visit, loads Rekha upon tap, and allows switching back', async () => {
     render(<App />);
 
     expect(await screen.findByText('Choose Your Profile')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Elena/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Rekha/i }));
 
     expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Switch profile/i })).toHaveTextContent('Elena');
+    expect(screen.getByRole('button', { name: /Switch profile/i })).toHaveTextContent('Rekha');
 
     fireEvent.click(screen.getByRole('button', { name: /Switch profile/i }));
     expect(await screen.findByText('Choose Your Profile')).toBeInTheDocument();
   });
 
-  it('supports ?profile=elena direct link, Watch Video pause/resume, and offline fallback', async () => {
-    window.history.replaceState(null, '', '/?profile=elena');
+  it('supports ?profile=rekha direct link, Watch Video pause/resume, and offline fallback', async () => {
+    window.history.replaceState(null, '', '/?profile=rekha');
     render(<App />);
 
     expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
@@ -71,9 +71,9 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
   });
 
   it('offers Continue Workout for timed same-day checkpoints and restores remaining time', async () => {
-    window.localStorage.setItem('ghf_active_profile_id', 'elena');
+    window.localStorage.setItem('ghf_active_profile_id', 'rekha');
     window.localStorage.setItem(
-      'ghf_profile_elena_active_session',
+      'ghf_profile_rekha_active_session',
       JSON.stringify({
         cursor: {
           dayId: 'day_1',
@@ -100,8 +100,8 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     expect(screen.getByRole('button', { name: /Pause/i })).toBeInTheDocument();
   });
 
-  it('automatically selects the workout by weekday and hides manual day switching for Elena', async () => {
-    window.localStorage.setItem('ghf_active_profile_id', 'elena');
+  it('automatically selects the workout by weekday and hides manual day switching for Rekha', async () => {
+    window.localStorage.setItem('ghf_active_profile_id', 'rekha');
 
     const { unmount } = render(<App />);
     expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
