@@ -360,7 +360,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
   }) => {
     await page.goto('/?profile=rekha');
     await expect(page.getByText(/Ready to Move, Rekha\?/i)).toBeVisible();
-    expect(new URL(page.url()).search).toBe('');
+    expect(new URL(page.url()).search).toBe('?profile=rekha');
 
     await page.getByRole('button', { name: /Switch to Day 2/i }).click();
     await expect(page.getByText(/Today's Workout: Day 2/i)).toBeVisible();

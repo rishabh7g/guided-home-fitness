@@ -12,6 +12,7 @@ import {
   consumeUrlProfileParam,
   getSavedProfileId,
   setSavedProfileId,
+  setUrlProfileParam,
 } from './services/storage';
 import type { WorkoutProfile, WorkoutProfileSummary } from './types/workout';
 
@@ -130,6 +131,9 @@ export function App() {
       const urlSelected = consumeUrlProfileParam(validIds);
       const saved = getSavedProfileId();
       const resolvedId = urlSelected ?? (saved && validIds.includes(saved) ? saved : null);
+      if (resolvedId) {
+        setUrlProfileParam(resolvedId);
+      }
       setActiveProfileId(resolvedId);
       setIsPickingProfile(!resolvedId);
     } catch (err) {
@@ -167,11 +171,13 @@ export function App() {
 
   const handleSelectProfile = useCallback((profileId: string) => {
     setSavedProfileId(profileId);
+    setUrlProfileParam(profileId);
     setActiveProfileId(profileId);
     setIsPickingProfile(false);
   }, []);
 
   const handleSwitchProfile = useCallback(() => {
+    setUrlProfileParam(null);
     setIsPickingProfile(true);
   }, []);
 

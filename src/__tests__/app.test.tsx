@@ -28,10 +28,12 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     fireEvent.click(screen.getByRole('button', { name: /Rekha/i }));
 
     expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
+    expect(window.location.search).toBe('?profile=rekha');
     expect(screen.getByRole('button', { name: /Switch profile/i })).toHaveTextContent('Rekha');
 
     fireEvent.click(screen.getByRole('button', { name: /Switch profile/i }));
     expect(await screen.findByText('Choose Your Profile')).toBeInTheDocument();
+    expect(window.location.search).toBe('');
   });
 
   it('supports ?profile=rekha direct link, Watch Video pause/resume, and offline fallback', async () => {
@@ -39,7 +41,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     render(<App />);
 
     expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
-    expect(window.location.search).toBe('');
+    expect(window.location.search).toBe('?profile=rekha');
 
     fireEvent.click(screen.getByRole('button', { name: /Start Today's Workout/i }));
     expect(screen.getByText('Get Ready')).toBeInTheDocument();

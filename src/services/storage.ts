@@ -65,8 +65,28 @@ export function setSavedProfileId(profileId: string | null): void {
 }
 
 /**
+ * Updates the browser URL `?profile=<id>` parameter without reloading,
+ * so each user can bookmark their own workout page.
+ */
+export function setUrlProfileParam(profileId: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const url = new URL(window.location.href);
+    if (profileId) {
+      url.searchParams.set('profile', profileId);
+    } else {
+      url.searchParams.delete('profile');
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState(null, '', nextUrl);
+  } catch {
+    // Ignore history API errors
+  }
+}
+
+/**
  * Checks for `?profile=<id>` on initial launch, validates against known profiles,
- * persists it, and cleans the URL parameter so reloads stay clean.
+ * persists it, and keeps the valid parameter in the URL for bookmarking.
  */
 export function consumeUrlProfileParam(validIds: string[]): string | null {
   if (typeof window === 'undefined') return null;
@@ -78,12 +98,11 @@ export function consumeUrlProfileParam(validIds: string[]): string | null {
     const normalized = param.trim().toLowerCase();
     const matched = validIds.find((id) => id.toLowerCase() === normalized) ?? null;
 
-    url.searchParams.delete('profile');
-    const cleanUrl = `${url.pathname}${url.search}${url.hash}`;
-    window.history.replaceState(null, '', cleanUrl);
-
     if (matched) {
+      setUrlProfileParam(matched);
       setSavedProfileId(matched);
+    } else {
+      setUrlProfileParam(null);
     }
     return matched;
   } catch {
