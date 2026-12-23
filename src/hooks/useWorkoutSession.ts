@@ -20,17 +20,29 @@ import {
   unlockAudio,
 } from '../services/audio';
 import {
+  applyExerciseOrder,
   clearCheckpoint,
+  getSavedExerciseOrder,
+  getSavedRoutineMode,
   getScheduledDayId,
   getWeekdayScheduledDayId,
   loadSameDayCheckpoint,
+  resolveDayExercises,
   rotateToNextDay,
   saveCheckpoint,
+  setSavedExerciseOrder,
+  setSavedRoutineMode,
   setScheduledDayId,
   type ActiveSessionCheckpoint,
 } from '../services/storage';
 import { acquireWakeLock, releaseWakeLock } from '../services/wakeLock';
-import type { ExerciseItem, ExerciseStep, WorkoutDay, WorkoutProfile } from '../types/workout';
+import type {
+  ExerciseItem,
+  ExerciseStep,
+  RoutineMode,
+  WorkoutDay,
+  WorkoutProfile,
+} from '../types/workout';
 import { useAccurateTimer } from './useAccurateTimer';
 
 export interface WorkoutSessionController {
@@ -38,7 +50,13 @@ export interface WorkoutSessionController {
   scheduledDay: WorkoutDay;
   activeDay: WorkoutDay;
   isWeekdayLocked: boolean;
+  isDaily: boolean;
   isRestDay: boolean;
+  hasOptionalExercises: boolean;
+  routineMode: RoutineMode;
+  orderedScheduledExercises: ExerciseItem[];
+  isCustomOrder: boolean;
+  isRunningQuickCooldown: boolean;
   cursor: SessionCursor | null;
   currentExercise: ExerciseItem | null;
   currentStep: ExerciseStep | null;
@@ -53,9 +71,13 @@ export interface WorkoutSessionController {
   isVideoOpen: boolean;
   nextQueuedDay: WorkoutDay;
   startWorkout: () => void;
+  startQuickCooldown: () => void;
   continueWorkout: () => void;
   startOver: () => void;
   switchScheduledDay: () => void;
+  setRoutineMode: (mode: RoutineMode) => void;
+  moveExercise: (exerciseId: string, direction: 'up' | 'down') => void;
+  resetExerciseOrder: () => void;
   completeRepStep: () => void;
   skipBufferOrRest: () => void;
   addRestSeconds: (sec?: number) => void;
@@ -70,7 +92,9 @@ export interface WorkoutSessionController {
 export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionController {
   const profileId = profile.id;
   const days = profile.days;
+  const quickCooldownDay = profile.quickCooldownDay ?? null;
   const isWeekdayLocked = profile.scheduleMode === 'weekday' && Boolean(profile.weeklySchedule);
+  const isDaily = profile.scheduleMode === 'daily';
   const weekdayTarget = getWeekdayScheduledDayId(profile);
   const isRestDay = isWeekdayLocked && weekdayTarget === 'rest';
 
@@ -80,8 +104,59 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     }
     return getScheduledDayId(profileId, days);
   });
+  const [routineMode, setRoutineModeState] = useState<RoutineMode>(() =>
+    getSavedRoutineMode(profileId)
+  );
+  const [exerciseOrder, setExerciseOrderState] = useState<string[] | null>(() => {
+    const initialDayId =
+      isWeekdayLocked && weekdayTarget && weekdayTarget !== 'rest'
+        ? weekdayTarget
+        : getScheduledDayId(profileId, days);
+    return getSavedExerciseOrder(profileId, initialDayId);
+  });
+
+  const baseScheduledDay = useMemo(
+    () => days.find((d) => d.id === scheduledDayId) ?? days[0],
+    [days, scheduledDayId]
+  );
+
+  const hasOptionalExercises = useMemo(
+    () => baseScheduledDay.exercises.some((ex) => Boolean(ex.optional)),
+    [baseScheduledDay]
+  );
+
+  const effectiveRoutineMode: RoutineMode = hasOptionalExercises ? routineMode : 'full';
+
+  const orderedScheduledExercises = useMemo(
+    () =>
+      profile.allowReorder
+        ? applyExerciseOrder(baseScheduledDay.exercises, exerciseOrder)
+        : baseScheduledDay.exercises,
+    [baseScheduledDay, exerciseOrder, profile.allowReorder]
+  );
+
+  const isCustomOrder = useMemo(() => {
+    if (!profile.allowReorder) return false;
+    const defaultIds = baseScheduledDay.exercises.map((ex) => ex.id);
+    const currentIds = orderedScheduledExercises.map((ex) => ex.id);
+    return (
+      defaultIds.length === currentIds.length &&
+      defaultIds.some((id, idx) => id !== currentIds[idx])
+    );
+  }, [baseScheduledDay, orderedScheduledExercises, profile.allowReorder]);
+
+  const scheduledDay = useMemo(
+    () =>
+      resolveDayExercises(
+        baseScheduledDay,
+        profile.allowReorder ? exerciseOrder : null,
+        effectiveRoutineMode
+      ),
+    [baseScheduledDay, effectiveRoutineMode, exerciseOrder, profile.allowReorder]
+  );
+
   const [checkpoint, setCheckpoint] = useState<ActiveSessionCheckpoint | null>(() =>
-    loadSameDayCheckpoint(profileId, days)
+    loadSameDayCheckpoint(profileId, [scheduledDay, ...days.filter((d) => d.id !== scheduledDay.id)])
   );
   const [cursor, setCursor] = useState<SessionCursor | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -95,65 +170,82 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
   const wasRunningBeforeVideoRef = useRef(false);
   const stageTotalDurationRef = useRef<number>(0);
 
-  const scheduledDay = useMemo(
-    () => days.find((d) => d.id === scheduledDayId) ?? days[0],
-    [days, scheduledDayId]
+  const isRunningQuickCooldown = Boolean(
+    cursor && quickCooldownDay && cursor.dayId === quickCooldownDay.id
   );
 
   const activeDay = useMemo(() => {
     if (!cursor) return scheduledDay;
+    if (quickCooldownDay && cursor.dayId === quickCooldownDay.id) {
+      return quickCooldownDay;
+    }
+    if (cursor.dayId === scheduledDay.id) {
+      return scheduledDay;
+    }
     return days.find((d) => d.id === cursor.dayId) ?? scheduledDay;
-  }, [cursor, days, scheduledDay]);
+  }, [cursor, days, quickCooldownDay, scheduledDay]);
 
   const activeDayRef = useRef(activeDay);
   activeDayRef.current = activeDay;
 
-  const announceStage = useCallback((day: WorkoutDay, nextCursor: SessionCursor, isResuming = false) => {
-    if (nextCursor.stage === 'complete') {
-      playTransitionChime(true);
-      speak('Workout complete! Wonderful job today.', true);
-      return;
-    }
+  const isQuickCooldownDay = useCallback(
+    (dayId: string) => Boolean(quickCooldownDay && dayId === quickCooldownDay.id),
+    [quickCooldownDay]
+  );
 
-    const exercise = getCurrentExercise(day, nextCursor);
-    const step = getCurrentStep(day, nextCursor);
-    const spokenName = step.label ? step.label.replace(/^Part \d+:\s*/i, '') : exercise.name;
-
-    if (nextCursor.stage === 'get_ready') {
-      const sideHint = step.perSide ? ', left side' : '';
-      speak(`Get ready for ${spokenName}${sideHint}`, true);
-      return;
-    }
-
-    if (nextCursor.stage === 'switch_side') {
-      playTransitionChime(false);
-      speak('Switch to right side', true);
-      return;
-    }
-
-    if (nextCursor.stage === 'rest') {
-      playTransitionChime(false);
-      const duration = getStageDurationSec(day, nextCursor) ?? exercise.restSec;
-      speak(`Rest for ${duration} seconds`, true);
-      return;
-    }
-
-    if (nextCursor.stage === 'active') {
-      if (step.type === 'time') {
-        if (isResuming) return;
-        if (nextCursor.side === 'left') {
-          speak('Start left side!', true);
-        } else if (nextCursor.side === 'right') {
-          speak('Start right side!', true);
+  const announceStage = useCallback(
+    (day: WorkoutDay, nextCursor: SessionCursor, isResuming = false) => {
+      if (nextCursor.stage === 'complete') {
+        playTransitionChime(true);
+        if (isQuickCooldownDay(day.id)) {
+          speak('Cooldown complete! Blood flow is steady. Safe to stand up slowly.', true);
         } else {
-          speak('Start!', true);
+          speak('Workout complete! Wonderful job today.', true);
         }
-      } else {
-        const target = step.repsLabel ? `. ${step.repsLabel}` : '';
-        speak(`${spokenName}${target}`, true);
+        return;
       }
-    }
-  }, []);
+
+      const exercise = getCurrentExercise(day, nextCursor);
+      const step = getCurrentStep(day, nextCursor);
+      const spokenName = step.label ? step.label.replace(/^Part \d+:\s*/i, '') : exercise.name;
+
+      if (nextCursor.stage === 'get_ready') {
+        const sideHint = step.perSide ? ', left side' : '';
+        speak(`Get ready for ${spokenName}${sideHint}`, true);
+        return;
+      }
+
+      if (nextCursor.stage === 'switch_side') {
+        playTransitionChime(false);
+        speak('Switch to right side', true);
+        return;
+      }
+
+      if (nextCursor.stage === 'rest') {
+        playTransitionChime(false);
+        const duration = getStageDurationSec(day, nextCursor) ?? exercise.restSec;
+        speak(`Rest for ${duration} seconds`, true);
+        return;
+      }
+
+      if (nextCursor.stage === 'active') {
+        if (step.type === 'time') {
+          if (isResuming) return;
+          if (nextCursor.side === 'left') {
+            speak('Start left side!', true);
+          } else if (nextCursor.side === 'right') {
+            speak('Start right side!', true);
+          } else {
+            speak('Start!', true);
+          }
+        } else {
+          const target = step.repsLabel ? `. ${step.repsLabel}` : '';
+          speak(`${spokenName}${target}`, true);
+        }
+      }
+    },
+    [isQuickCooldownDay]
+  );
 
   const handleTimerSecondTick = useCallback((wholeSec: number) => {
     const cur = cursorRef.current;
@@ -186,17 +278,21 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
 
   const transitionToCursor = useCallback(
     (day: WorkoutDay, nextCursor: SessionCursor, overrideDurationSec?: number | null) => {
+      const quickSession = isQuickCooldownDay(day.id);
       setCursor(nextCursor);
       cursorRef.current = nextCursor;
 
       if (nextCursor.stage === 'complete') {
         timerRef.current?.stop();
         releaseWakeLock();
-        clearCheckpoint(profileId);
-        setCheckpoint(null);
-        if (!isWeekdayLocked) {
-          const nextId = rotateToNextDay(profileId, days, day.id);
-          setScheduledDayIdState(nextId);
+        if (!quickSession) {
+          clearCheckpoint(profileId);
+          setCheckpoint(null);
+          if (!isWeekdayLocked && !isDaily) {
+            const nextId = rotateToNextDay(profileId, days, day.id);
+            setScheduledDayIdState(nextId);
+            setExerciseOrderState(getSavedExerciseOrder(profileId, nextId));
+          }
         }
         announceStage(day, nextCursor);
         return;
@@ -216,15 +312,17 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
         timerRef.current?.stop();
       }
 
-      saveCheckpoint(profileId, {
-        cursor: nextCursor,
-        remainingSec: startDuration,
-        elapsedSec: elapsedSecRef.current,
-      });
+      if (!quickSession) {
+        saveCheckpoint(profileId, {
+          cursor: nextCursor,
+          remainingSec: startDuration,
+          elapsedSec: elapsedSecRef.current,
+        });
+      }
 
       announceStage(day, nextCursor, overrideDurationSec !== undefined);
     },
-    [announceStage, days, isWeekdayLocked, profileId]
+    [announceStage, days, isDaily, isQuickCooldownDay, isWeekdayLocked, profileId]
   );
 
   const handleTimerComplete = useCallback(() => {
@@ -258,13 +356,14 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
   // Persist remaining seconds & elapsed time periodically and on pause
   useEffect(() => {
     if (!cursor || cursor.stage === 'complete') return;
+    if (isQuickCooldownDay(activeDay.id)) return;
     const stageDur = getStageDurationSec(activeDay, cursor);
     saveCheckpoint(profileId, {
       cursor,
       remainingSec: stageDur !== null ? timer.remainingSec : null,
       elapsedSec,
     });
-  }, [activeDay, cursor, elapsedSec, profileId, timer.isRunning, timer.remainingSec]);
+  }, [activeDay, cursor, elapsedSec, isQuickCooldownDay, profileId, timer.isRunning, timer.remainingSec]);
 
   useEffect(() => {
     return () => {
@@ -281,6 +380,16 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     transitionToCursor(scheduledDay, initial);
   }, [scheduledDay, transitionToCursor]);
 
+  const startQuickCooldown = useCallback(() => {
+    if (!quickCooldownDay) return;
+    unlockAudio();
+    acquireWakeLock();
+    setElapsedSec(0);
+    elapsedSecRef.current = 0;
+    const initial = createInitialCursor(quickCooldownDay);
+    transitionToCursor(quickCooldownDay, initial);
+  }, [quickCooldownDay, transitionToCursor]);
+
   const continueWorkout = useCallback(() => {
     if (!checkpoint) {
       startWorkout();
@@ -288,7 +397,10 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     }
     unlockAudio();
     acquireWakeLock();
-    const targetDay = days.find((d) => d.id === checkpoint.cursor.dayId) ?? scheduledDay;
+    const targetDay =
+      checkpoint.cursor.dayId === scheduledDay.id
+        ? scheduledDay
+        : (days.find((d) => d.id === checkpoint.cursor.dayId) ?? scheduledDay);
     setElapsedSec(checkpoint.elapsedSec ?? 0);
     elapsedSecRef.current = checkpoint.elapsedSec ?? 0;
     transitionToCursor(targetDay, checkpoint.cursor, checkpoint.remainingSec);
@@ -301,14 +413,51 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
   }, [profileId, startWorkout]);
 
   const switchScheduledDay = useCallback(() => {
-    if (isWeekdayLocked || days.length < 2) return;
+    if (isWeekdayLocked || isDaily || days.length < 2) return;
     const idx = days.findIndex((d) => d.id === scheduledDay.id);
     const nextDay = days[(idx + 1) % days.length];
     setScheduledDayId(profileId, nextDay.id);
     setScheduledDayIdState(nextDay.id);
+    setExerciseOrderState(getSavedExerciseOrder(profileId, nextDay.id));
     clearCheckpoint(profileId);
     setCheckpoint(null);
-  }, [days, isWeekdayLocked, profileId, scheduledDay.id]);
+  }, [days, isDaily, isWeekdayLocked, profileId, scheduledDay.id]);
+
+  const setRoutineMode = useCallback(
+    (mode: RoutineMode) => {
+      if (mode === routineMode) return;
+      setSavedRoutineMode(profileId, mode);
+      setRoutineModeState(mode);
+      clearCheckpoint(profileId);
+      setCheckpoint(null);
+    },
+    [profileId, routineMode]
+  );
+
+  const moveExercise = useCallback(
+    (exerciseId: string, direction: 'up' | 'down') => {
+      if (!profile.allowReorder) return;
+      const ids = orderedScheduledExercises.map((ex) => ex.id);
+      const idx = ids.indexOf(exerciseId);
+      if (idx === -1) return;
+      const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
+      if (swapIdx < 0 || swapIdx >= ids.length) return;
+      const nextIds = [...ids];
+      [nextIds[idx], nextIds[swapIdx]] = [nextIds[swapIdx], nextIds[idx]];
+      setSavedExerciseOrder(profileId, baseScheduledDay.id, nextIds);
+      setExerciseOrderState(nextIds);
+      clearCheckpoint(profileId);
+      setCheckpoint(null);
+    },
+    [baseScheduledDay.id, orderedScheduledExercises, profile.allowReorder, profileId]
+  );
+
+  const resetExerciseOrder = useCallback(() => {
+    setSavedExerciseOrder(profileId, baseScheduledDay.id, null);
+    setExerciseOrderState(null);
+    clearCheckpoint(profileId);
+    setCheckpoint(null);
+  }, [baseScheduledDay.id, profileId]);
 
   const completeRepStep = useCallback(() => {
     unlockAudio();
@@ -354,13 +503,15 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     if (!prev) {
       timer.stop();
       releaseWakeLock();
-      clearCheckpoint(profileId);
-      setCheckpoint(null);
+      if (!isQuickCooldownDay(activeDay.id)) {
+        clearCheckpoint(profileId);
+        setCheckpoint(null);
+      }
       setCursor(null);
       return;
     }
     transitionToCursor(activeDay, prev);
-  }, [activeDay, profileId, timer, transitionToCursor]);
+  }, [activeDay, isQuickCooldownDay, profileId, timer, transitionToCursor]);
 
   const backToHome = useCallback(() => {
     cancelSpeech();
@@ -368,8 +519,10 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     releaseWakeLock();
     setIsVideoOpen(false);
     setCursor(null);
-    setCheckpoint(loadSameDayCheckpoint(profileId, days));
-  }, [days, profileId, timer]);
+    setCheckpoint(
+      loadSameDayCheckpoint(profileId, [scheduledDay, ...days.filter((d) => d.id !== scheduledDay.id)])
+    );
+  }, [days, profileId, scheduledDay, timer]);
 
   const openVideoModal = useCallback(() => {
     wasRunningBeforeVideoRef.current = timer.isRunning;
@@ -399,6 +552,7 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
   const upNextPreview = cursor ? getUpNextPreview(activeDay, cursor) : null;
 
   const nextQueuedDay = useMemo(() => {
+    if (isDaily) return scheduledDay;
     if (isWeekdayLocked) {
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
@@ -410,14 +564,20 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     }
     const idx = days.findIndex((d) => d.id === scheduledDay.id);
     return days[(idx + 1) % days.length] ?? days[0];
-  }, [days, isWeekdayLocked, profile, scheduledDay]);
+  }, [days, isDaily, isWeekdayLocked, profile, scheduledDay]);
 
   return {
     days,
     scheduledDay,
     activeDay,
     isWeekdayLocked,
+    isDaily,
     isRestDay,
+    hasOptionalExercises,
+    routineMode: effectiveRoutineMode,
+    orderedScheduledExercises,
+    isCustomOrder,
+    isRunningQuickCooldown,
     cursor,
     currentExercise,
     currentStep,
@@ -432,9 +592,13 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     isVideoOpen,
     nextQueuedDay,
     startWorkout,
+    startQuickCooldown,
     continueWorkout,
     startOver,
     switchScheduledDay,
+    setRoutineMode,
+    moveExercise,
+    resetExerciseOrder,
     completeRepStep,
     skipBufferOrRest,
     addRestSeconds,

@@ -11,7 +11,9 @@ export type Weekday =
   | 'friday'
   | 'saturday';
 
-export type ScheduleMode = 'weekday' | 'rotation';
+export type ScheduleMode = 'weekday' | 'rotation' | 'daily';
+
+export type RoutineMode = 'full' | 'quick';
 
 export interface ExerciseStep {
   label?: string;
@@ -31,6 +33,7 @@ export interface ExerciseItem {
   sets: number;
   getReadySec?: number;
   restSec: number;
+  optional?: boolean;
   steps: ExerciseStep[];
   images: string[];
   youtubeUrl?: string;
@@ -55,5 +58,8 @@ export interface WorkoutProfileSummary {
 export interface WorkoutProfile extends WorkoutProfileSummary {
   scheduleMode?: ScheduleMode;
   weeklySchedule?: Record<Weekday, string>;
+  allowReorder?: boolean;
+  completeNote?: string;
+  quickCooldownDay?: WorkoutDay;
   days: WorkoutDay[];
 }

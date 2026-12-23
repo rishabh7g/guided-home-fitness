@@ -124,4 +124,103 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     expect(screen.queryByRole('button', { name: /Start Today's Workout/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
   });
+
+  it('supports ?profile=bharat daily warm-up, Quick/Full mode toggle, and hides day switching', async () => {
+    window.history.replaceState(null, '', '/?profile=bharat');
+    render(<App />);
+
+    expect(await screen.findByText('Daily Warm-Up')).toBeInTheDocument();
+    expect(screen.getByText('Pre-Sarangi Warm-Up')).toBeInTheDocument();
+    expect(screen.getByText(/7 exercises/i)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Quick \(3 min\)/i }));
+    expect(screen.getByText(/5 core exercises/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Morning Warm-Up/i }));
+    expect(screen.getByText(/Warm-Up • 1 of 5/i)).toBeInTheDocument();
+    expect(screen.getByText('Seated Ankle Pumps')).toBeInTheDocument();
+
+    // Advance past Ankle Pumps (8s get ready + 40s active) and Seated March (8s + 50s)
+    // Next should be Elbow Bends & Forearm Rotations (skipping optional #3 and #4)
+    fireEvent.click(screen.getByRole('button', { name: /Skip/i }));
+    act(() => {
+      vi.advanceTimersByTime(41_000);
+    });
+    expect(screen.getByText('Gentle Seated March')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Skip/i }));
+    act(() => {
+      vi.advanceTimersByTime(51_000);
+    });
+    expect(screen.getByText('Elbow Bends & Forearm Rotations')).toBeInTheDocument();
+  });
+
+  it('allows reordering Bharat exercises, persists across reload, and resets to default', async () => {
+    window.history.replaceState(null, '', '/?profile=bharat');
+    const { unmount } = render(<App />);
+
+    expect(await screen.findByText('Daily Warm-Up')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Reorder Exercises/i }));
+    expect(screen.getByRole('dialog', { name: 'Reorder Exercises' })).toBeInTheDocument();
+
+    // Move Gentle Seated March up above Seated Ankle Pumps
+    fireEvent.click(screen.getByRole('button', { name: 'Move Gentle Seated March up' }));
+    expect(
+      screen.getByText(/Starting with Seated Ankle Pumps helps keep morning blood pressure steady/i)
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    unmount();
+
+    // Reload and verify custom order persisted into session start
+    render(<App />);
+    expect(await screen.findByText('Daily Warm-Up')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Start Morning Warm-Up/i }));
+    expect(screen.getByText('Gentle Seated March')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Back/i }));
+
+    // Reset back to default
+    fireEvent.click(await screen.findByRole('button', { name: /Reorder Exercises/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Reset Default/i }));
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+
+    fireEvent.click(screen.getByRole('button', { name: /Start Morning Warm-Up/i }));
+    expect(screen.getByText('Seated Ankle Pumps')).toBeInTheDocument();
+  });
+
+  it('runs Post-Sarangi Ankle Pumps (30s) cooldown without overwriting morning warm-up checkpoint', async () => {
+    window.history.replaceState(null, '', '/?profile=bharat');
+    window.localStorage.setItem(
+      'ghf_profile_bharat_active_session',
+      JSON.stringify({
+        cursor: {
+          dayId: 'morning_warmup',
+          exerciseIndex: 2,
+          setIndex: 0,
+          stepIndex: 0,
+          side: 'both',
+          stage: 'active',
+        },
+        remainingSec: 20,
+        elapsedSec: 100,
+        savedDate: '2026-12-07',
+      })
+    );
+
+    render(<App />);
+    expect(await screen.findByRole('button', { name: /Continue Workout/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Post-Sarangi Ankle Pumps \(30s\)/i }));
+    expect(screen.getByText('Get Ready')).toBeInTheDocument();
+    expect(screen.getByText('Seated Ankle Pumps')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Skip/i }));
+    act(() => {
+      vi.advanceTimersByTime(31_000);
+    });
+    expect(screen.getByText('Cooldown Complete!')).toBeInTheDocument();
+    expect(screen.getByText(/safe to stand up slowly/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Back to Home/i }));
+    expect(await screen.findByRole('button', { name: /Continue Workout/i })).toBeInTheDocument();
+  });
 });

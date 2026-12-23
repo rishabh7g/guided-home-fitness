@@ -1,5 +1,12 @@
 [
   {
+    "id": "bharat",
+    "name": "Bharat",
+    "avatarInitials": "BH",
+    "tagline": "Seated Morning Warm-Up • Pre-Sarangi Daily",
+    "daysCount": 1
+  },
+  {
     "id": "kul",
     "name": "Kul",
     "avatarInitials": "KU",

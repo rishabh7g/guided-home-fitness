@@ -5,6 +5,9 @@ interface CompleteScreenProps {
   completedDay: WorkoutDay;
   nextDay: WorkoutDay;
   isWeekdayLocked?: boolean;
+  isDaily?: boolean;
+  isQuickCooldown?: boolean;
+  completeNote?: string;
   elapsedSec: number;
   onBackToHome: () => void;
 }
@@ -21,9 +24,25 @@ export function CompleteScreen({
   completedDay,
   nextDay,
   isWeekdayLocked = false,
+  isDaily = false,
+  isQuickCooldown = false,
+  completeNote,
   elapsedSec,
   onBackToHome,
 }: CompleteScreenProps) {
+  const heading = isQuickCooldown ? 'Cooldown Complete!' : 'Workout Complete!';
+  const subtitle =
+    isQuickCooldown || isWeekdayLocked || isDaily
+      ? completedDay.title
+      : `Day ${completedDay.dayNumber}: ${completedDay.title}`;
+  const note = isQuickCooldown
+    ? 'Blood flow is steady — safe to stand up slowly.'
+    : isDaily
+      ? (completeNote ?? 'Great job completing your daily warm-up.')
+      : isWeekdayLocked
+        ? 'Your next workout will load automatically tomorrow.'
+        : `Queued for next time: Day ${nextDay.dayNumber} — ${nextDay.title}`;
+
   return (
     <div className="w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-teal-50 text-slate-900">
       <main className="h-full flex flex-col justify-between max-w-md mx-auto w-full px-5 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))]">
@@ -35,12 +54,8 @@ export function CompleteScreen({
         </div>
 
         <div className="flex flex-col gap-2">
-          <h1 className="text-3xl font-extrabold text-slate-900">Workout Complete!</h1>
-          <p className="text-lg font-semibold text-teal-900">
-            {isWeekdayLocked
-              ? completedDay.title
-              : `Day ${completedDay.dayNumber}: ${completedDay.title}`}
-          </p>
+          <h1 className="text-3xl font-extrabold text-slate-900">{heading}</h1>
+          <p className="text-lg font-semibold text-teal-900">{subtitle}</p>
         </div>
 
         <div className="w-full bg-white rounded-3xl border border-teal-200 shadow-sm p-5 flex flex-col gap-2">
@@ -50,11 +65,7 @@ export function CompleteScreen({
           <span className="text-3xl font-extrabold tabular-nums text-slate-900">
             {formatElapsedTime(elapsedSec)}
           </span>
-          <p className="text-sm font-semibold text-teal-800 pt-1">
-            {isWeekdayLocked
-              ? 'Your next workout will load automatically tomorrow.'
-              : `Queued for next time: Day ${nextDay.dayNumber} — ${nextDay.title}`}
-          </p>
+          <p className="text-sm font-semibold text-teal-800 pt-1">{note}</p>
         </div>
       </section>
 

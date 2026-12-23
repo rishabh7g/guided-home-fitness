@@ -1,0 +1,191 @@
+{
+  "id": "bharat",
+  "name": "Bharat",
+  "avatarInitials": "BH",
+  "tagline": "Seated Morning Warm-Up • Pre-Sarangi Daily",
+  "daysCount": 1,
+  "scheduleMode": "daily",
+  "allowReorder": true,
+  "completeNote": "Ready for your sarangi practice! Tap Post-Sarangi Ankle Pumps (30s) before standing up afterward.",
+  "quickCooldownDay": {
+    "id": "post_sarangi_cooldown",
+    "dayNumber": 0,
+    "title": "Post-Sarangi Ankle Pumps",
+    "subtitle": "Seated • 30 sec before standing up",
+    "exercises": [
+      {
+        "id": "b_post_1",
+        "name": "Seated Ankle Pumps",
+        "phase": "cooldown",
+        "position": "Seated",
+        "sets": 1,
+        "getReadySec": 5,
+        "restSec": 0,
+        "steps": [
+          {
+            "type": "time",
+            "durationSec": 30,
+            "targetHint": "Lift toes, pause, then lift heels slowly"
+          }
+        ],
+        "images": [
+          "images/exercises/seated-ankle-pumps-and-circles.png"
+        ],
+        "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
+      }
+    ]
+  },
+  "days": [
+    {
+      "id": "morning_warmup",
+      "dayNumber": 1,
+      "title": "Pre-Sarangi Warm-Up",
+      "subtitle": "Seated • ~5 min",
+      "exercises": [
+        {
+          "id": "b_1",
+          "name": "Seated Ankle Pumps",
+          "phase": "warmup",
+          "position": "Seated",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 0,
+          "optional": false,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Lift toes, pause, then lift heels (~15–20)"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-ankle-pumps-and-circles.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=7l_r2LBD2t4"
+        },
+        {
+          "id": "b_2",
+          "name": "Gentle Seated March",
+          "phase": "warmup",
+          "position": "Seated",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 0,
+          "optional": false,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 50,
+              "targetHint": "Lift knees gently, relaxed arms, breathe normally"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-marching.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=S4RnWRSZ30I"
+        },
+        {
+          "id": "b_3",
+          "name": "Seated Shoulder Rolls & Chest Openers",
+          "phase": "warmup",
+          "position": "Seated",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 0,
+          "optional": true,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 35,
+              "targetHint": "8–10 slow circles; no pulling across chest"
+            }
+          ],
+          "images": [
+            "images/exercises/gentle-shoulder-rolls.png"
+          ],
+          "youtubeUrl": "https://www.youtube.com/watch?v=XbzY45Z5DE8"
+        },
+        {
+          "id": "b_4",
+          "name": "Gentle Mid-Back (Thoracic) Turns",
+          "phase": "warmup",
+          "position": "Seated",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 0,
+          "optional": true,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 35,
+              "targetHint": "Cross hands on chest; 5 small slow turns / side"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-mid-back-turns.jpg"
+          ]
+        },
+        {
+          "id": "b_5",
+          "name": "Elbow Bends & Forearm Rotations",
+          "phase": "warmup",
+          "position": "Seated",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 0,
+          "optional": false,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 35,
+              "targetHint": "Elbows at 90°; slowly turn palms up & down"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-elbow-forearm-rotations.jpg"
+          ]
+        },
+        {
+          "id": "b_6",
+          "name": "Slow Wrist Circles",
+          "phase": "warmup",
+          "position": "Seated",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 0,
+          "optional": false,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 35,
+              "targetHint": "Loose fingers; 10 circles each way, no clicking"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-slow-wrist-circles.jpg"
+          ]
+        },
+        {
+          "id": "b_7",
+          "name": "Finger Spreads & Tendon Glides",
+          "phase": "warmup",
+          "position": "Seated",
+          "sets": 1,
+          "getReadySec": 8,
+          "restSec": 0,
+          "optional": false,
+          "steps": [
+            {
+              "type": "time",
+              "durationSec": 40,
+              "targetHint": "Spread wide 1s, curl to loose fist (10 reps)"
+            }
+          ],
+          "images": [
+            "images/exercises/seated-finger-spreads-tendon-glides.jpg"
+          ]
+        }
+      ]
+    }
+  ]
+}

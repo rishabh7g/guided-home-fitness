@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { ExerciseOrderModal } from './components/ExerciseOrderModal';
 import { WatchVideoModal } from './components/WatchVideoModal';
 import { useWorkoutSession } from './hooks/useWorkoutSession';
 import { ActiveExerciseScreen } from './screens/ActiveExerciseScreen';
@@ -23,22 +24,48 @@ interface WorkoutPlayerProps {
 
 function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
   const session = useWorkoutSession(profile);
+  const [isReorderOpen, setIsReorderOpen] = useState(false);
 
   if (!session.cursor || !session.currentExercise || !session.currentStep) {
+    const coreExercisesCount = session.orderedScheduledExercises.filter(
+      (ex) => !ex.optional
+    ).length;
+
     return (
-      <HomeScreen
-        profile={profile}
-        scheduledDay={session.scheduledDay}
-        nextOtherDay={session.nextQueuedDay}
-        isWeekdayLocked={session.isWeekdayLocked}
-        isRestDay={session.isRestDay}
-        checkpoint={session.checkpoint}
-        onStart={session.startWorkout}
-        onContinue={session.continueWorkout}
-        onStartOver={session.startOver}
-        onSwitchDay={session.switchScheduledDay}
-        onSwitchProfile={onSwitchProfile}
-      />
+      <>
+        <HomeScreen
+          profile={profile}
+          scheduledDay={session.scheduledDay}
+          nextOtherDay={session.nextQueuedDay}
+          isWeekdayLocked={session.isWeekdayLocked}
+          isDaily={session.isDaily}
+          isRestDay={session.isRestDay}
+          hasOptionalExercises={session.hasOptionalExercises}
+          routineMode={session.routineMode}
+          totalExercisesCount={session.orderedScheduledExercises.length}
+          coreExercisesCount={coreExercisesCount}
+          checkpoint={session.checkpoint}
+          onStart={session.startWorkout}
+          onStartQuickCooldown={session.startQuickCooldown}
+          onContinue={session.continueWorkout}
+          onStartOver={session.startOver}
+          onSwitchDay={session.switchScheduledDay}
+          onSwitchProfile={onSwitchProfile}
+          onSetRoutineMode={session.setRoutineMode}
+          onOpenReorder={() => setIsReorderOpen(true)}
+        />
+
+        {isReorderOpen && (
+          <ExerciseOrderModal
+            exercises={session.orderedScheduledExercises}
+            routineMode={session.routineMode}
+            isCustomOrder={session.isCustomOrder}
+            onMove={session.moveExercise}
+            onReset={session.resetExerciseOrder}
+            onClose={() => setIsReorderOpen(false)}
+          />
+        )}
+      </>
     );
   }
 
@@ -48,6 +75,9 @@ function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
         completedDay={session.activeDay}
         nextDay={session.scheduledDay}
         isWeekdayLocked={session.isWeekdayLocked}
+        isDaily={session.isDaily}
+        isQuickCooldown={session.isRunningQuickCooldown}
+        completeNote={profile.completeNote}
         elapsedSec={session.elapsedSec}
         onBackToHome={session.backToHome}
       />

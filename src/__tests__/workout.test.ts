@@ -11,12 +11,18 @@ import {
   stepBackCursor,
 } from '../engine/sessionMachine';
 import {
+  applyExerciseOrder,
   clearCheckpoint,
+  getSavedExerciseOrder,
+  getSavedRoutineMode,
   getScheduledDayId,
   getWeekdayScheduledDayId,
   loadSameDayCheckpoint,
+  resolveDayExercises,
   rotateToNextDay,
   saveCheckpoint,
+  setSavedExerciseOrder,
+  setSavedRoutineMode,
 } from '../services/storage';
 import type { WorkoutProfile, WorkoutProfileSummary } from '../types/workout';
 import { extractYouTubeId } from '../utils/assets';
@@ -27,6 +33,10 @@ const profilesIndex = JSON.parse(
 
 const rekhaProfile = JSON.parse(
   readFileSync(resolve(process.cwd(), 'public/data/profiles/rekha.json'), 'utf8')
+) as WorkoutProfile;
+
+const bharatProfile = JSON.parse(
+  readFileSync(resolve(process.cwd(), 'public/data/profiles/bharat.json'), 'utf8')
 ) as WorkoutProfile;
 
 describe('synced profiles JSON & exercise assets', () => {
@@ -56,6 +66,39 @@ describe('synced profiles JSON & exercise assets', () => {
           expect(existsSync(fullPath), `Missing image asset: ${fullPath}`).toBe(true);
         }
 
+        if (ex.youtubeUrl) {
+          expect(extractYouTubeId(ex.youtubeUrl)).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it('validates bharat.json daily profile, quickCooldownDay, timed schema, and public/ images', () => {
+    expect(profilesIndex.some((p) => p.id === 'bharat')).toBe(true);
+    expect(bharatProfile.name).toBe('Bharat');
+    expect(bharatProfile.scheduleMode).toBe('daily');
+    expect(bharatProfile.allowReorder).toBe(true);
+    expect(bharatProfile.days).toHaveLength(1);
+    expect(bharatProfile.quickCooldownDay).toBeDefined();
+
+    const warmupDay = bharatProfile.days[0];
+    expect(warmupDay.exercises).toHaveLength(7);
+    expect(warmupDay.exercises.filter((e) => e.optional)).toHaveLength(2);
+    expect(warmupDay.exercises.filter((e) => !e.optional)).toHaveLength(5);
+
+    for (const day of [warmupDay, bharatProfile.quickCooldownDay!]) {
+      for (const ex of day.exercises) {
+        expect(ex.restSec).toBe(0);
+        expect(ex.sets).toBe(1);
+        expect(ex.steps.length).toBeGreaterThanOrEqual(1);
+        for (const step of ex.steps) {
+          expect(step.type).toBe('time');
+          expect(step.durationSec).toBeGreaterThan(0);
+        }
+        for (const imgPath of ex.images) {
+          const fullPath = resolve(process.cwd(), 'public', imgPath);
+          expect(existsSync(fullPath), `Missing image asset: ${fullPath}`).toBe(true);
+        }
         if (ex.youtubeUrl) {
           expect(extractYouTubeId(ex.youtubeUrl)).toBeTruthy();
         }
@@ -248,5 +291,58 @@ describe('per-profile storage rotation, weekday mapping, and same-day checkpoint
     expect(loadSameDayCheckpoint('rekha', rekhaProfile.days, today)).toBeNull();
 
     clearCheckpoint('rekha');
+  });
+
+  it('walks Bharat full daily warm-up with Get Ready only (no rest) and post-sarangi cooldown', () => {
+    const warmup = bharatProfile.days[0];
+    let cursor = createInitialCursor(warmup);
+    const stages: string[] = [];
+
+    let guard = 0;
+    while (cursor.stage !== 'complete' && guard < 40) {
+      guard += 1;
+      const ex = getCurrentExercise(warmup, cursor);
+      const dur = getStageDurationSec(warmup, cursor);
+      expect(cursor.stage).not.toBe('rest');
+      stages.push(`${ex.id}|${cursor.stage}|${dur}`);
+      cursor = advanceCursor(warmup, cursor);
+    }
+
+    expect(cursor.stage).toBe('complete');
+    expect(stages).toHaveLength(14);
+    expect(stages[0]).toBe('b_1|get_ready|8');
+    expect(stages[1]).toBe('b_1|active|40');
+    expect(stages[12]).toBe('b_7|get_ready|8');
+    expect(stages[13]).toBe('b_7|active|40');
+
+    const cooldown = bharatProfile.quickCooldownDay!;
+    let cdCursor = createInitialCursor(cooldown);
+    expect(cdCursor.stage).toBe('get_ready');
+    expect(getStageDurationSec(cooldown, cdCursor)).toBe(5);
+    cdCursor = advanceCursor(cooldown, cdCursor);
+    expect(cdCursor.stage).toBe('active');
+    expect(getStageDurationSec(cooldown, cdCursor)).toBe(30);
+    cdCursor = advanceCursor(cooldown, cdCursor);
+    expect(cdCursor.stage).toBe('complete');
+  });
+
+  it('persists custom exercise order and routine mode, handling unknown/new IDs safely', () => {
+    const warmup = bharatProfile.days[0];
+    expect(getSavedRoutineMode('bharat')).toBe('full');
+    setSavedRoutineMode('bharat', 'quick');
+    expect(getSavedRoutineMode('bharat')).toBe('quick');
+
+    const customOrder = ['b_7', 'deleted_id', 'b_1', 'b_2'];
+    setSavedExerciseOrder('bharat', warmup.id, customOrder);
+    expect(getSavedExerciseOrder('bharat', warmup.id)).toEqual(customOrder);
+
+    const reordered = applyExerciseOrder(warmup.exercises, customOrder);
+    expect(reordered.map((e) => e.id)).toEqual(['b_7', 'b_1', 'b_2', 'b_3', 'b_4', 'b_5', 'b_6']);
+
+    const quickDay = resolveDayExercises(warmup, customOrder, 'quick');
+    expect(quickDay.exercises.map((e) => e.id)).toEqual(['b_7', 'b_1', 'b_2', 'b_5', 'b_6']);
+
+    setSavedExerciseOrder('bharat', warmup.id, null);
+    expect(getSavedExerciseOrder('bharat', warmup.id)).toBeNull();
   });
 });

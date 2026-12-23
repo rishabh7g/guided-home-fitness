@@ -1,5 +1,5 @@
 import type { SessionCursor } from '../engine/sessionMachine';
-import type { Weekday, WorkoutDay, WorkoutProfile } from '../types/workout';
+import type { ExerciseItem, RoutineMode, Weekday, WorkoutDay, WorkoutProfile } from '../types/workout';
 
 const KEYS = {
   ACTIVE_PROFILE_ID: 'ghf_active_profile_id',
@@ -12,6 +12,14 @@ function nextDayKey(profileId: string): string {
 
 function activeSessionKey(profileId: string): string {
   return `ghf_profile_${profileId}_active_session`;
+}
+
+function exerciseOrderKey(profileId: string, dayId: string): string {
+  return `ghf_profile_${profileId}_order_${dayId}`;
+}
+
+function routineModeKey(profileId: string): string {
+  return `ghf_profile_${profileId}_routine_mode`;
 }
 
 export interface ActiveSessionCheckpoint {
@@ -157,6 +165,92 @@ export function rotateToNextDay(
   const nextId = days[nextIndex].id;
   setScheduledDayId(profileId, nextId);
   return nextId;
+}
+
+export function getSavedExerciseOrder(profileId: string, dayId: string): string[] | null {
+  const raw = safeGetItem(exerciseOrderKey(profileId, dayId));
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.every((item) => typeof item === 'string')) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function setSavedExerciseOrder(
+  profileId: string,
+  dayId: string,
+  order: string[] | null
+): void {
+  const key = exerciseOrderKey(profileId, dayId);
+  if (order && order.length > 0) {
+    safeSetItem(key, JSON.stringify(order));
+  } else {
+    safeRemoveItem(key);
+  }
+}
+
+export function getSavedRoutineMode(profileId: string): RoutineMode {
+  const raw = safeGetItem(routineModeKey(profileId));
+  return raw === 'quick' ? 'quick' : 'full';
+}
+
+export function setSavedRoutineMode(profileId: string, mode: RoutineMode): void {
+  safeSetItem(routineModeKey(profileId), mode);
+}
+
+export function applyExerciseOrder(
+  exercises: ExerciseItem[],
+  savedOrder: string[] | null
+): ExerciseItem[] {
+  if (!savedOrder || savedOrder.length === 0) {
+    return exercises;
+  }
+  const byId = new Map(exercises.map((ex) => [ex.id, ex]));
+  const ordered: ExerciseItem[] = [];
+  const seen = new Set<string>();
+
+  for (const id of savedOrder) {
+    if (seen.has(id)) continue;
+    const found = byId.get(id);
+    if (found) {
+      ordered.push(found);
+      seen.add(id);
+    }
+  }
+
+  for (const ex of exercises) {
+    if (!seen.has(ex.id)) {
+      ordered.push(ex);
+    }
+  }
+
+  return ordered;
+}
+
+export function resolveDayExercises(
+  day: WorkoutDay,
+  savedOrder: string[] | null,
+  mode: RoutineMode
+): WorkoutDay {
+  const reordered = applyExerciseOrder(day.exercises, savedOrder);
+  if (mode === 'quick') {
+    const coreOnly = reordered.filter((ex) => !ex.optional);
+    if (coreOnly.length > 0) {
+      return {
+        ...day,
+        exercises: coreOnly,
+      };
+    }
+  }
+  return {
+    ...day,
+    exercises: reordered,
+  };
 }
 
 export function saveCheckpoint(

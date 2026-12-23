@@ -28,6 +28,49 @@ function toKebabFilename(originalPath) {
   return `${stem}${ext}`;
 }
 
+function normalizeExercises(exercises, profileId, dayId) {
+  return exercises.map((ex) => {
+    if (!ex.id || !ex.name || !ex.phase || !ex.position || !Array.isArray(ex.steps)) {
+      throw new Error(`Invalid exercise in profile ${profileId}, day ${dayId}`);
+    }
+
+    for (const step of ex.steps) {
+      if (step.type === 'time' && !(step.durationSec > 0)) {
+        throw new Error(`Timed step missing positive durationSec in ${profileId}/${ex.id}`);
+      }
+      if (step.type === 'reps' && !step.repsLabel) {
+        throw new Error(`Rep step missing repsLabel in ${profileId}/${ex.id}`);
+      }
+    }
+
+    const normalizedImages = (ex.images ?? []).map((imgPath) => {
+      if (imgPath.startsWith('images/exercises/')) {
+        const existing = resolve(APP_ROOT, 'public', imgPath);
+        if (!existsSync(existing)) {
+          throw new Error(`Referenced public image not found: ${existing}`);
+        }
+        return imgPath;
+      }
+
+      const sourceImage = resolve(DIARY_ROOT, imgPath);
+      if (!existsSync(sourceImage)) {
+        throw new Error(`Missing source image "${sourceImage}" referenced by ${profileId}/${ex.id}`);
+      }
+
+      const kebabName = toKebabFilename(sourceImage);
+      const destImage = resolve(PUBLIC_IMAGES_DIR, kebabName);
+      copyFileSync(sourceImage, destImage);
+      return `images/exercises/${kebabName}`;
+    });
+
+    return {
+      ...ex,
+      ...(typeof ex.optional === 'boolean' ? { optional: ex.optional } : {}),
+      images: normalizedImages,
+    };
+  });
+}
+
 if (!existsSync(CLIENTS_DIR)) {
   console.log(`Workout_Diary not found at ${CLIENTS_DIR}; keeping existing public/data/profiles.`);
   process.exit(0);
@@ -67,63 +110,49 @@ for (const profileFile of profileFiles) {
   }
   seenIds.add(profile.id);
 
+  const isDaily = profile.scheduleMode === 'daily';
+
   const normalizedDays = profile.days.map((day) => {
     if (!day.id || !Array.isArray(day.exercises)) {
       throw new Error(`Invalid day in profile ${profile.id}`);
     }
 
-    const mainCount = day.exercises.filter((ex) => ex.phase === 'main').length;
-    if (mainCount !== 4) {
-      throw new Error(
-        `Profile ${profile.id} day ${day.id} must have 4 main exercises (found ${mainCount})`
-      );
+    if (isDaily) {
+      if (day.exercises.length < 1) {
+        throw new Error(`Daily profile ${profile.id} day ${day.id} must have at least 1 exercise`);
+      }
+    } else {
+      const mainCount = day.exercises.filter((ex) => ex.phase === 'main').length;
+      if (mainCount !== 4) {
+        throw new Error(
+          `Profile ${profile.id} day ${day.id} must have 4 main exercises (found ${mainCount})`
+        );
+      }
     }
-
-    const normalizedExercises = day.exercises.map((ex) => {
-      if (!ex.id || !ex.name || !ex.phase || !ex.position || !Array.isArray(ex.steps)) {
-        throw new Error(`Invalid exercise in profile ${profile.id}, day ${day.id}`);
-      }
-
-      for (const step of ex.steps) {
-        if (step.type === 'time' && !(step.durationSec > 0)) {
-          throw new Error(`Timed step missing positive durationSec in ${profile.id}/${ex.id}`);
-        }
-        if (step.type === 'reps' && !step.repsLabel) {
-          throw new Error(`Rep step missing repsLabel in ${profile.id}/${ex.id}`);
-        }
-      }
-
-      const normalizedImages = (ex.images ?? []).map((imgPath) => {
-        if (imgPath.startsWith('images/exercises/')) {
-          const existing = resolve(APP_ROOT, 'public', imgPath);
-          if (!existsSync(existing)) {
-            throw new Error(`Referenced public image not found: ${existing}`);
-          }
-          return imgPath;
-        }
-
-        const sourceImage = resolve(DIARY_ROOT, imgPath);
-        if (!existsSync(sourceImage)) {
-          throw new Error(`Missing source image "${sourceImage}" referenced by ${profile.id}/${ex.id}`);
-        }
-
-        const kebabName = toKebabFilename(sourceImage);
-        const destImage = resolve(PUBLIC_IMAGES_DIR, kebabName);
-        copyFileSync(sourceImage, destImage);
-        return `images/exercises/${kebabName}`;
-      });
-
-      return {
-        ...ex,
-        images: normalizedImages,
-      };
-    });
 
     return {
       ...day,
-      exercises: normalizedExercises,
+      exercises: normalizeExercises(day.exercises, profile.id, day.id),
     };
   });
+
+  let normalizedQuickCooldownDay;
+  if (profile.quickCooldownDay) {
+    if (!profile.quickCooldownDay.id || !Array.isArray(profile.quickCooldownDay.exercises)) {
+      throw new Error(`Invalid quickCooldownDay in profile ${profile.id}`);
+    }
+    if (profile.quickCooldownDay.exercises.length < 1) {
+      throw new Error(`Profile ${profile.id} quickCooldownDay must have at least 1 exercise`);
+    }
+    normalizedQuickCooldownDay = {
+      ...profile.quickCooldownDay,
+      exercises: normalizeExercises(
+        profile.quickCooldownDay.exercises,
+        profile.id,
+        profile.quickCooldownDay.id
+      ),
+    };
+  }
 
   const normalizedProfile = {
     id: profile.id,
@@ -133,6 +162,9 @@ for (const profileFile of profileFiles) {
     daysCount: normalizedDays.length,
     ...(profile.scheduleMode ? { scheduleMode: profile.scheduleMode } : {}),
     ...(profile.weeklySchedule ? { weeklySchedule: profile.weeklySchedule } : {}),
+    ...(typeof profile.allowReorder === 'boolean' ? { allowReorder: profile.allowReorder } : {}),
+    ...(profile.completeNote ? { completeNote: profile.completeNote } : {}),
+    ...(normalizedQuickCooldownDay ? { quickCooldownDay: normalizedQuickCooldownDay } : {}),
     days: normalizedDays,
   };
 

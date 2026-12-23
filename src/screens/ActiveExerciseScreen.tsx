@@ -89,7 +89,7 @@ export function ActiveExerciseScreen({
         </h1>
 
         {subtitleText && (
-          <p className="text-lg font-bold text-teal-800 mt-0.5">{subtitleText}</p>
+          <p className="text-base sm:text-lg font-bold leading-snug text-teal-800 mt-0.5">{subtitleText}</p>
         )}
       </section>
 
