@@ -13,8 +13,6 @@ export type Weekday =
 
 export type ScheduleMode = 'weekday' | 'rotation' | 'daily';
 
-export type RoutineMode = 'full' | 'quick';
-
 export interface ExerciseStep {
   label?: string;
   type: 'time' | 'reps';

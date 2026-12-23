@@ -1,9 +1,8 @@
 import { ArrowDown, ArrowUp, RotateCcw, X } from 'lucide-react';
-import type { ExerciseItem, RoutineMode } from '../types/workout';
+import type { ExerciseItem } from '../types/workout';
 
 interface ExerciseOrderModalProps {
   exercises: ExerciseItem[];
-  routineMode: RoutineMode;
   isCustomOrder: boolean;
   onMove: (exerciseId: string, direction: 'up' | 'down') => void;
   onReset: () => void;
@@ -21,7 +20,6 @@ function formatDuration(exercise: ExerciseItem): string {
 
 export function ExerciseOrderModal({
   exercises,
-  routineMode,
   isCustomOrder,
   onMove,
   onReset,
@@ -70,16 +68,11 @@ export function ExerciseOrderModal({
             const isFirst = idx === 0;
             const isLast = idx === exercises.length - 1;
             const duration = formatDuration(exercise);
-            const isSkippedInQuick = routineMode === 'quick' && Boolean(exercise.optional);
 
             return (
               <div
                 key={exercise.id}
-                className={`rounded-2xl border p-3 flex items-center gap-2.5 transition-colors ${
-                  isSkippedInQuick
-                    ? 'bg-slate-50 border-slate-200 opacity-80'
-                    : 'bg-white border-slate-200 shadow-xs'
-                }`}
+                className="rounded-2xl border p-3 flex items-center gap-2.5 bg-white border-slate-200 shadow-xs transition-colors"
               >
                 <span className="w-7 h-7 rounded-full bg-teal-100 text-teal-900 text-xs font-extrabold flex items-center justify-center shrink-0 tabular-nums">
                   {idx + 1}
@@ -96,14 +89,8 @@ export function ExerciseOrderModal({
                       </span>
                     )}
                     {exercise.optional && (
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                          isSkippedInQuick
-                            ? 'bg-slate-200 text-slate-700'
-                            : 'bg-teal-50 text-teal-800 border border-teal-200'
-                        }`}
-                      >
-                        {isSkippedInQuick ? 'Skipped in Quick' : 'Optional'}
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-teal-50 text-teal-800 border border-teal-200">
+                        Optional
                       </span>
                     )}
                   </div>

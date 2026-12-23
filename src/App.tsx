@@ -27,10 +27,6 @@ function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
   const [isReorderOpen, setIsReorderOpen] = useState(false);
 
   if (!session.cursor || !session.currentExercise || !session.currentStep) {
-    const coreExercisesCount = session.orderedScheduledExercises.filter(
-      (ex) => !ex.optional
-    ).length;
-
     return (
       <>
         <HomeScreen
@@ -40,10 +36,6 @@ function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
           isWeekdayLocked={session.isWeekdayLocked}
           isDaily={session.isDaily}
           isRestDay={session.isRestDay}
-          hasOptionalExercises={session.hasOptionalExercises}
-          routineMode={session.routineMode}
-          totalExercisesCount={session.orderedScheduledExercises.length}
-          coreExercisesCount={coreExercisesCount}
           checkpoint={session.checkpoint}
           onStart={session.startWorkout}
           onStartQuickCooldown={session.startQuickCooldown}
@@ -51,14 +43,12 @@ function WorkoutPlayer({ profile, onSwitchProfile }: WorkoutPlayerProps) {
           onStartOver={session.startOver}
           onSwitchDay={session.switchScheduledDay}
           onSwitchProfile={onSwitchProfile}
-          onSetRoutineMode={session.setRoutineMode}
           onOpenReorder={() => setIsReorderOpen(true)}
         />
 
         {isReorderOpen && (
           <ExerciseOrderModal
             exercises={session.orderedScheduledExercises}
-            routineMode={session.routineMode}
             isCustomOrder={session.isCustomOrder}
             onMove={session.moveExercise}
             onReset={session.resetExerciseOrder}

@@ -14,15 +14,12 @@ import {
   applyExerciseOrder,
   clearCheckpoint,
   getSavedExerciseOrder,
-  getSavedRoutineMode,
   getScheduledDayId,
   getWeekdayScheduledDayId,
   loadSameDayCheckpoint,
-  resolveDayExercises,
   rotateToNextDay,
   saveCheckpoint,
   setSavedExerciseOrder,
-  setSavedRoutineMode,
 } from '../services/storage';
 import type { WorkoutProfile, WorkoutProfileSummary } from '../types/workout';
 import { extractYouTubeId } from '../utils/assets';
@@ -326,21 +323,14 @@ describe('per-profile storage rotation, weekday mapping, and same-day checkpoint
     expect(cdCursor.stage).toBe('complete');
   });
 
-  it('persists custom exercise order and routine mode, handling unknown/new IDs safely', () => {
+  it('persists custom exercise order and handles unknown/new IDs safely', () => {
     const warmup = bharatProfile.days[0];
-    expect(getSavedRoutineMode('bharat')).toBe('full');
-    setSavedRoutineMode('bharat', 'quick');
-    expect(getSavedRoutineMode('bharat')).toBe('quick');
-
     const customOrder = ['b_7', 'deleted_id', 'b_1', 'b_2'];
     setSavedExerciseOrder('bharat', warmup.id, customOrder);
     expect(getSavedExerciseOrder('bharat', warmup.id)).toEqual(customOrder);
 
     const reordered = applyExerciseOrder(warmup.exercises, customOrder);
     expect(reordered.map((e) => e.id)).toEqual(['b_7', 'b_1', 'b_2', 'b_3', 'b_4', 'b_5', 'b_6']);
-
-    const quickDay = resolveDayExercises(warmup, customOrder, 'quick');
-    expect(quickDay.exercises.map((e) => e.id)).toEqual(['b_7', 'b_1', 'b_2', 'b_5', 'b_6']);
 
     setSavedExerciseOrder('bharat', warmup.id, null);
     expect(getSavedExerciseOrder('bharat', warmup.id)).toBeNull();

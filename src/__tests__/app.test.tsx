@@ -125,34 +125,20 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
   });
 
-  it('supports ?profile=bharat daily warm-up, Quick/Full mode toggle, and hides day switching', async () => {
+  it('supports ?profile=bharat daily 5-minute warm-up with no toggle or day switching', async () => {
     window.history.replaceState(null, '', '/?profile=bharat');
     render(<App />);
 
     expect(await screen.findByText('Daily Warm-Up')).toBeInTheDocument();
     expect(screen.getByText('Pre-Sarangi Warm-Up')).toBeInTheDocument();
-    expect(screen.getByText(/7 exercises/i)).toBeInTheDocument();
+    expect(screen.getByText('Seated • ~5 min')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Full \(5 min\)/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Quick \(3 min\)/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /Quick \(3 min\)/i }));
-    expect(screen.getByText(/5 core exercises/i)).toBeInTheDocument();
-
     fireEvent.click(screen.getByRole('button', { name: /Start Morning Warm-Up/i }));
-    expect(screen.getByText(/Warm-Up • 1 of 5/i)).toBeInTheDocument();
+    expect(screen.getByText(/Warm-Up • 1 of 7/i)).toBeInTheDocument();
     expect(screen.getByText('Seated Ankle Pumps')).toBeInTheDocument();
-
-    // Advance past Ankle Pumps (8s get ready + 40s active) and Seated March (8s + 50s)
-    // Next should be Elbow Bends & Forearm Rotations (skipping optional #3 and #4)
-    fireEvent.click(screen.getByRole('button', { name: /Skip/i }));
-    act(() => {
-      vi.advanceTimersByTime(41_000);
-    });
-    expect(screen.getByText('Gentle Seated March')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /Skip/i }));
-    act(() => {
-      vi.advanceTimersByTime(51_000);
-    });
-    expect(screen.getByText('Elbow Bends & Forearm Rotations')).toBeInTheDocument();
   });
 
   it('allows reordering Bharat exercises, persists across reload, and resets to default', async () => {

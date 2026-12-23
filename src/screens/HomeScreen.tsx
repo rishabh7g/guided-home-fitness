@@ -1,6 +1,6 @@
 import { ArrowDownUp, ArrowRightLeft, HeartPulse, Play, RotateCcw, Sun, UserRound } from 'lucide-react';
 import type { ActiveSessionCheckpoint } from '../services/storage';
-import type { RoutineMode, WorkoutDay, WorkoutProfile } from '../types/workout';
+import type { WorkoutDay, WorkoutProfile } from '../types/workout';
 
 interface HomeScreenProps {
   profile: WorkoutProfile;
@@ -9,10 +9,6 @@ interface HomeScreenProps {
   isWeekdayLocked?: boolean;
   isDaily?: boolean;
   isRestDay?: boolean;
-  hasOptionalExercises?: boolean;
-  routineMode?: RoutineMode;
-  totalExercisesCount?: number;
-  coreExercisesCount?: number;
   checkpoint: ActiveSessionCheckpoint | null;
   onStart: () => void;
   onStartQuickCooldown?: () => void;
@@ -20,7 +16,6 @@ interface HomeScreenProps {
   onStartOver: () => void;
   onSwitchDay: () => void;
   onSwitchProfile: () => void;
-  onSetRoutineMode?: (mode: RoutineMode) => void;
   onOpenReorder?: () => void;
 }
 
@@ -31,10 +26,6 @@ export function HomeScreen({
   isWeekdayLocked = false,
   isDaily = false,
   isRestDay = false,
-  hasOptionalExercises = false,
-  routineMode = 'full',
-  totalExercisesCount,
-  coreExercisesCount,
   checkpoint,
   onStart,
   onStartQuickCooldown,
@@ -42,27 +33,16 @@ export function HomeScreen({
   onStartOver,
   onSwitchDay,
   onSwitchProfile,
-  onSetRoutineMode,
   onOpenReorder,
 }: HomeScreenProps) {
   const checkpointDayMatches = checkpoint && checkpoint.cursor.dayId === scheduledDay.id;
   const hasDailyExtras = isDaily || Boolean(profile.allowReorder) || Boolean(profile.quickCooldownDay);
-
-  const fullCount = totalExercisesCount ?? scheduledDay.exercises.length;
-  const quickCount = coreExercisesCount ?? scheduledDay.exercises.filter((ex) => !ex.optional).length;
 
   const eyebrowLabel = isDaily
     ? 'Daily Warm-Up'
     : isWeekdayLocked
       ? `${new Date().toLocaleDateString('en-US', { weekday: 'long' })}'s Workout`
       : `Today's Workout: Day ${scheduledDay.dayNumber}`;
-
-  const subtitleLabel =
-    isDaily && hasOptionalExercises
-      ? routineMode === 'quick'
-        ? `Seated • ${quickCount} core exercises • ~3 min`
-        : `Seated • ${fullCount} exercises • ~5 min`
-      : scheduledDay.subtitle;
 
   return (
     <div className="w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-[#F8FAF9] text-slate-900">
@@ -109,7 +89,7 @@ export function HomeScreen({
           >
             <div
               className={`bg-white rounded-3xl border border-slate-200 shadow-sm flex flex-col ${
-                hasDailyExtras ? 'p-4 sm:p-5 gap-2.5' : 'p-6 gap-3'
+                hasDailyExtras ? 'p-5 gap-2.5' : 'p-6 gap-3'
               }`}
             >
               <span className="text-sm font-bold uppercase tracking-wider text-teal-700">
@@ -118,46 +98,7 @@ export function HomeScreen({
               <h2 className="text-[24px] sm:text-[26px] font-extrabold leading-tight text-slate-900">
                 {scheduledDay.title}
               </h2>
-              <p
-                className={`font-medium text-slate-600 ${
-                  hasDailyExtras ? 'text-base sm:text-lg' : 'text-lg'
-                }`}
-              >
-                {subtitleLabel}
-              </p>
-
-              {hasOptionalExercises && onSetRoutineMode && (
-                <div
-                  role="group"
-                  aria-label="Routine length"
-                  className="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 mt-1"
-                >
-                  <button
-                    type="button"
-                    aria-pressed={routineMode === 'full'}
-                    onClick={() => onSetRoutineMode('full')}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${
-                      routineMode === 'full'
-                        ? 'bg-teal-700 text-white shadow-xs'
-                        : 'text-slate-700 hover:bg-white/70'
-                    }`}
-                  >
-                    Full (5 min)
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={routineMode === 'quick'}
-                    onClick={() => onSetRoutineMode('quick')}
-                    className={`min-h-[44px] px-3 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap transition-colors ${
-                      routineMode === 'quick'
-                        ? 'bg-teal-700 text-white shadow-xs'
-                        : 'text-slate-700 hover:bg-white/70'
-                    }`}
-                  >
-                    Quick (3 min)
-                  </button>
-                </div>
-              )}
+              <p className="text-lg font-medium text-slate-600">{scheduledDay.subtitle}</p>
             </div>
 
             {checkpointDayMatches ? (

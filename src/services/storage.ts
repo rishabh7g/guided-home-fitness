@@ -1,5 +1,5 @@
 import type { SessionCursor } from '../engine/sessionMachine';
-import type { ExerciseItem, RoutineMode, Weekday, WorkoutDay, WorkoutProfile } from '../types/workout';
+import type { ExerciseItem, Weekday, WorkoutDay, WorkoutProfile } from '../types/workout';
 
 const KEYS = {
   ACTIVE_PROFILE_ID: 'ghf_active_profile_id',
@@ -16,10 +16,6 @@ function activeSessionKey(profileId: string): string {
 
 function exerciseOrderKey(profileId: string, dayId: string): string {
   return `ghf_profile_${profileId}_order_${dayId}`;
-}
-
-function routineModeKey(profileId: string): string {
-  return `ghf_profile_${profileId}_routine_mode`;
 }
 
 export interface ActiveSessionCheckpoint {
@@ -194,15 +190,6 @@ export function setSavedExerciseOrder(
   }
 }
 
-export function getSavedRoutineMode(profileId: string): RoutineMode {
-  const raw = safeGetItem(routineModeKey(profileId));
-  return raw === 'quick' ? 'quick' : 'full';
-}
-
-export function setSavedRoutineMode(profileId: string, mode: RoutineMode): void {
-  safeSetItem(routineModeKey(profileId), mode);
-}
-
 export function applyExerciseOrder(
   exercises: ExerciseItem[],
   savedOrder: string[] | null
@@ -230,27 +217,6 @@ export function applyExerciseOrder(
   }
 
   return ordered;
-}
-
-export function resolveDayExercises(
-  day: WorkoutDay,
-  savedOrder: string[] | null,
-  mode: RoutineMode
-): WorkoutDay {
-  const reordered = applyExerciseOrder(day.exercises, savedOrder);
-  if (mode === 'quick') {
-    const coreOnly = reordered.filter((ex) => !ex.optional);
-    if (coreOnly.length > 0) {
-      return {
-        ...day,
-        exercises: coreOnly,
-      };
-    }
-  }
-  return {
-    ...day,
-    exercises: reordered,
-  };
 }
 
 export function saveCheckpoint(

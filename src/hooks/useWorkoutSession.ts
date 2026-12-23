@@ -23,15 +23,12 @@ import {
   applyExerciseOrder,
   clearCheckpoint,
   getSavedExerciseOrder,
-  getSavedRoutineMode,
   getScheduledDayId,
   getWeekdayScheduledDayId,
   loadSameDayCheckpoint,
-  resolveDayExercises,
   rotateToNextDay,
   saveCheckpoint,
   setSavedExerciseOrder,
-  setSavedRoutineMode,
   setScheduledDayId,
   type ActiveSessionCheckpoint,
 } from '../services/storage';
@@ -39,7 +36,6 @@ import { acquireWakeLock, releaseWakeLock } from '../services/wakeLock';
 import type {
   ExerciseItem,
   ExerciseStep,
-  RoutineMode,
   WorkoutDay,
   WorkoutProfile,
 } from '../types/workout';
@@ -52,8 +48,6 @@ export interface WorkoutSessionController {
   isWeekdayLocked: boolean;
   isDaily: boolean;
   isRestDay: boolean;
-  hasOptionalExercises: boolean;
-  routineMode: RoutineMode;
   orderedScheduledExercises: ExerciseItem[];
   isCustomOrder: boolean;
   isRunningQuickCooldown: boolean;
@@ -75,7 +69,6 @@ export interface WorkoutSessionController {
   continueWorkout: () => void;
   startOver: () => void;
   switchScheduledDay: () => void;
-  setRoutineMode: (mode: RoutineMode) => void;
   moveExercise: (exerciseId: string, direction: 'up' | 'down') => void;
   resetExerciseOrder: () => void;
   completeRepStep: () => void;
@@ -104,9 +97,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     }
     return getScheduledDayId(profileId, days);
   });
-  const [routineMode, setRoutineModeState] = useState<RoutineMode>(() =>
-    getSavedRoutineMode(profileId)
-  );
   const [exerciseOrder, setExerciseOrderState] = useState<string[] | null>(() => {
     const initialDayId =
       isWeekdayLocked && weekdayTarget && weekdayTarget !== 'rest'
@@ -119,13 +109,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     () => days.find((d) => d.id === scheduledDayId) ?? days[0],
     [days, scheduledDayId]
   );
-
-  const hasOptionalExercises = useMemo(
-    () => baseScheduledDay.exercises.some((ex) => Boolean(ex.optional)),
-    [baseScheduledDay]
-  );
-
-  const effectiveRoutineMode: RoutineMode = hasOptionalExercises ? routineMode : 'full';
 
   const orderedScheduledExercises = useMemo(
     () =>
@@ -147,12 +130,10 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
 
   const scheduledDay = useMemo(
     () =>
-      resolveDayExercises(
-        baseScheduledDay,
-        profile.allowReorder ? exerciseOrder : null,
-        effectiveRoutineMode
-      ),
-    [baseScheduledDay, effectiveRoutineMode, exerciseOrder, profile.allowReorder]
+      profile.allowReorder
+        ? { ...baseScheduledDay, exercises: orderedScheduledExercises }
+        : baseScheduledDay,
+    [baseScheduledDay, orderedScheduledExercises, profile.allowReorder]
   );
 
   const [checkpoint, setCheckpoint] = useState<ActiveSessionCheckpoint | null>(() =>
@@ -423,17 +404,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     setCheckpoint(null);
   }, [days, isDaily, isWeekdayLocked, profileId, scheduledDay.id]);
 
-  const setRoutineMode = useCallback(
-    (mode: RoutineMode) => {
-      if (mode === routineMode) return;
-      setSavedRoutineMode(profileId, mode);
-      setRoutineModeState(mode);
-      clearCheckpoint(profileId);
-      setCheckpoint(null);
-    },
-    [profileId, routineMode]
-  );
-
   const moveExercise = useCallback(
     (exerciseId: string, direction: 'up' | 'down') => {
       if (!profile.allowReorder) return;
@@ -573,8 +543,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     isWeekdayLocked,
     isDaily,
     isRestDay,
-    hasOptionalExercises,
-    routineMode: effectiveRoutineMode,
     orderedScheduledExercises,
     isCustomOrder,
     isRunningQuickCooldown,
@@ -596,7 +564,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     continueWorkout,
     startOver,
     switchScheduledDay,
-    setRoutineMode,
     moveExercise,
     resetExerciseOrder,
     completeRepStep,
