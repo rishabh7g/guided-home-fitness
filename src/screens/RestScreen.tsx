@@ -105,17 +105,11 @@ export function RestScreen({
             <p className="text-base sm:text-lg font-bold text-slate-900 leading-tight line-clamp-2">
               {upNext.exercise.name}
             </p>
-            <span
-              className={`inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                upNext.isPositionChange
-                  ? 'bg-amber-200 text-amber-950'
-                  : 'bg-slate-100 text-slate-700'
-              }`}
-            >
-              {upNext.isPositionChange
-                ? `Move to ${upNext.exercise.position}`
-                : upNext.exercise.position}
-            </span>
+            {upNext.isPositionChange && (
+              <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-200 text-amber-950">
+                Move to {upNext.exercise.position}
+              </span>
+            )}
           </div>
         </section>
       )}

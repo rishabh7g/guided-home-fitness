@@ -76,6 +76,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Watch Video/i }));
     expect(screen.getByText(/Connect to internet to watch video/i)).toBeInTheDocument();
+    expect(screen.queryByText(/completely offline/i)).not.toBeInTheDocument();
   });
 
   it('offers Continue Workout for timed same-day checkpoints and restores remaining time', async () => {
@@ -127,6 +128,8 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     vi.setSystemTime(SUNDAY);
     render(<App />);
     expect(await screen.findByText(/Rest & Recovery Day/i)).toBeInTheDocument();
+    expect(screen.getByText(/Light walk or full rest today\./i)).toBeInTheDocument();
+    expect(screen.queryByText(/appear automatically tomorrow/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Start Today's Workout/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Switch to Day/i })).not.toBeInTheDocument();
   });

@@ -51,10 +51,8 @@ export function GetReadyScreen({
         <h1 className="text-[24px] sm:text-[26px] font-extrabold leading-tight text-slate-900">
           {displayName}
         </h1>
-        {step.perSide && (
-          <p className="text-base font-bold text-teal-800 mt-0.5">
-            {isSwitchSide ? 'Prepare Right Side' : 'Left Side First'}
-          </p>
+        {step.perSide && !isSwitchSide && (
+          <p className="text-base font-bold text-teal-800 mt-0.5">Left Side</p>
         )}
       </div>
 

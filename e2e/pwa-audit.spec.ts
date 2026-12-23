@@ -280,7 +280,7 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
     await assertScreenUX(page, { expectImage: true, primaryButtonName: /Pause/i, expectTimer: true });
     await page.clock.fastForward(21_000);
     await expect(page.getByText('Switch to Right Side')).toBeVisible();
-    await expect(page.getByText('Prepare Right Side')).toBeVisible();
+    await expect(page.getByText('Switch to Right Side')).toBeVisible();
     await page.getByRole('button', { name: /Skip/i }).click();
     await expect(page.getByText('20 Seconds • Right Side')).toBeVisible();
     await page.clock.fastForward(21_000);

@@ -68,16 +68,14 @@ export function HomeScreen({
         {isRestDay ? (
           <section className="my-auto py-4 flex flex-col gap-5">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 flex flex-col gap-3">
-              <div className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-teal-700">
-                <Sun className="w-4 h-4" />
-                <span>Today&apos;s Plan: Rest &amp; Light Walk</span>
+              <div className="flex items-center gap-2.5">
+                <Sun className="w-6 h-6 text-teal-700 shrink-0" />
+                <h2 className="text-[26px] font-extrabold leading-tight text-slate-900">
+                  Rest &amp; Recovery Day
+                </h2>
               </div>
-              <h2 className="text-[26px] font-extrabold leading-tight text-slate-900">
-                Rest &amp; Recovery Day
-              </h2>
               <p className="text-lg font-medium text-slate-600">
-                Enjoy a gentle 20–30 minute walk or full rest today. Your next workout will appear
-                automatically tomorrow.
+                Light walk or full rest today.
               </p>
             </div>
           </section>

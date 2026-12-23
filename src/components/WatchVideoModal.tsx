@@ -62,9 +62,6 @@ export function WatchVideoModal({ exerciseName, youtubeUrl, onClose }: WatchVide
               <WifiOff className="w-8 h-8" />
             </div>
             <h3 className="text-xl font-bold">Connect to internet to watch video</h3>
-            <p className="text-base text-slate-600">
-              Your guided timer and exercise images still work completely offline.
-            </p>
           </div>
         )}
       </div>

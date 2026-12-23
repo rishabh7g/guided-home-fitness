@@ -36,12 +36,12 @@ export function CompleteScreen({
       ? completedDay.title
       : `Day ${completedDay.dayNumber}: ${completedDay.title}`;
   const note = isQuickCooldown
-    ? 'Blood flow is steady — safe to stand up slowly.'
+    ? 'Safe to stand up slowly.'
     : isDaily
-      ? (completeNote ?? 'Great job completing your daily warm-up.')
+      ? (completeNote ?? null)
       : isWeekdayLocked
-        ? 'Your next workout will load automatically tomorrow.'
-        : `Queued for next time: Day ${nextDay.dayNumber} — ${nextDay.title}`;
+        ? null
+        : `Next: Day ${nextDay.dayNumber} — ${nextDay.title}`;
 
   return (
     <div className="w-full h-[100dvh] max-h-[100dvh] overflow-hidden bg-teal-50 text-slate-900">
@@ -65,7 +65,7 @@ export function CompleteScreen({
           <span className="text-3xl font-extrabold tabular-nums text-slate-900">
             {formatElapsedTime(elapsedSec)}
           </span>
-          <p className="text-sm font-semibold text-teal-800 pt-1">{note}</p>
+          {note && <p className="text-sm font-semibold text-teal-800 pt-1">{note}</p>}
         </div>
       </section>
 

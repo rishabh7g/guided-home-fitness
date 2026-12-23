@@ -5,7 +5,6 @@
   "tagline": "Seated Morning Warm-Up • Pre-Sarangi Daily",
   "daysCount": 1,
   "scheduleMode": "daily",
-  "completeNote": "Ready for your sarangi practice! Tap Post-Sarangi Ankle Pumps (30s) before standing up afterward.",
   "quickCooldownDay": {
     "id": "post_sarangi_cooldown",
     "dayNumber": 0,
@@ -24,7 +23,7 @@
           {
             "type": "time",
             "durationSec": 30,
-            "targetHint": "Lift toes, pause, then lift heels slowly"
+            "targetHint": "Toes Up • Heels Up"
           }
         ],
         "images": [
@@ -54,7 +53,7 @@
             {
               "type": "time",
               "durationSec": 40,
-              "targetHint": "Lift toes, pause, then lift heels (~15–20)"
+              "targetHint": "Toes Up • Heels Up"
             }
           ],
           "images": [
@@ -75,7 +74,7 @@
             {
               "type": "time",
               "durationSec": 50,
-              "targetHint": "Lift knees gently, relaxed arms, breathe normally"
+              "targetHint": "Calm Pace"
             }
           ],
           "images": [
@@ -96,7 +95,7 @@
             {
               "type": "time",
               "durationSec": 35,
-              "targetHint": "8–10 slow circles; no pulling across chest"
+              "targetHint": "Small Slow Circles"
             }
           ],
           "images": [
@@ -117,7 +116,7 @@
             {
               "type": "time",
               "durationSec": 35,
-              "targetHint": "Cross hands on chest; 5 small slow turns / side"
+              "targetHint": "5 Slow Turns / Side"
             }
           ],
           "images": [
@@ -137,7 +136,7 @@
             {
               "type": "time",
               "durationSec": 35,
-              "targetHint": "Elbows at 90°; slowly turn palms up & down"
+              "targetHint": "Palms Up & Down"
             }
           ],
           "images": [
@@ -157,7 +156,7 @@
             {
               "type": "time",
               "durationSec": 35,
-              "targetHint": "Loose fingers; 10 circles each way, no clicking"
+              "targetHint": "Both Directions"
             }
           ],
           "images": [
@@ -177,7 +176,7 @@
             {
               "type": "time",
               "durationSec": 40,
-              "targetHint": "Spread wide 1s, curl to loose fist (10 reps)"
+              "targetHint": "Spread Wide • Loose Fist"
             }
           ],
           "images": [
