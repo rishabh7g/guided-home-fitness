@@ -429,7 +429,6 @@ test.describe('Guided Home Fitness PWA — Multi-Profile 2/4/2 E2E & UX/UI Audit
 
     await page.reload();
     await expect(page.getByRole('button', { name: /Continue Workout/i })).toBeVisible();
-    await expect(page.getByText(/Paused at Exercise 5 of 8/i)).toBeVisible();
 
     await page.getByRole('button', { name: /Continue Workout/i }).click();
     await expect(page.getByText('Bodyweight Bed Clamshells')).toBeVisible();

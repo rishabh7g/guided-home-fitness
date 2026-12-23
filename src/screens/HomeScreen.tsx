@@ -112,11 +112,6 @@ export function HomeScreen({
                   <span>Continue Workout</span>
                 </button>
 
-                <p className="text-center text-sm font-semibold text-teal-800">
-                  Paused at Exercise {checkpoint.cursor.exerciseIndex + 1} of{' '}
-                  {scheduledDay.exercises.length}
-                </p>
-
                 <button
                   type="button"
                   onClick={onStartOver}

@@ -99,7 +99,7 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
 
     render(<App />);
     expect(await screen.findByRole('button', { name: /Continue Workout/i })).toBeInTheDocument();
-    expect(screen.getByText(/Paused at Exercise 5 of 11/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Paused at Exercise/i)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /Continue Workout/i }));
     expect(screen.getByText('Chair Sit-to-Stand')).toBeInTheDocument();
