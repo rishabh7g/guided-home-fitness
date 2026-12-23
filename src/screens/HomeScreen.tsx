@@ -1,4 +1,4 @@
-import { ArrowDownUp, ArrowRightLeft, HeartPulse, Play, RotateCcw, Sun, UserRound } from 'lucide-react';
+import { ArrowRightLeft, HeartPulse, Play, RotateCcw, Sun, UserRound } from 'lucide-react';
 import type { ActiveSessionCheckpoint } from '../services/storage';
 import type { WorkoutDay, WorkoutProfile } from '../types/workout';
 
@@ -16,7 +16,6 @@ interface HomeScreenProps {
   onStartOver: () => void;
   onSwitchDay: () => void;
   onSwitchProfile: () => void;
-  onOpenReorder?: () => void;
 }
 
 export function HomeScreen({
@@ -33,10 +32,9 @@ export function HomeScreen({
   onStartOver,
   onSwitchDay,
   onSwitchProfile,
-  onOpenReorder,
 }: HomeScreenProps) {
   const checkpointDayMatches = checkpoint && checkpoint.cursor.dayId === scheduledDay.id;
-  const hasDailyExtras = isDaily || Boolean(profile.allowReorder) || Boolean(profile.quickCooldownDay);
+  const hasDailyExtras = isDaily || Boolean(profile.quickCooldownDay);
 
   const eyebrowLabel = isDaily
     ? 'Daily Warm-Up'
@@ -143,30 +141,15 @@ export function HomeScreen({
               </button>
             )}
 
-            {(profile.allowReorder || profile.quickCooldownDay) && (
-              <div className="flex flex-col gap-2">
-                {profile.allowReorder && onOpenReorder && (
-                  <button
-                    type="button"
-                    onClick={onOpenReorder}
-                    className="w-full min-h-[46px] px-4 py-2 rounded-2xl bg-white border border-slate-200 hover:border-teal-600 active:bg-slate-100 text-slate-800 font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-xs transition-colors"
-                  >
-                    <ArrowDownUp className="w-4 h-4 text-teal-700 shrink-0" />
-                    <span>Reorder Exercises</span>
-                  </button>
-                )}
-
-                {profile.quickCooldownDay && onStartQuickCooldown && (
-                  <button
-                    type="button"
-                    onClick={onStartQuickCooldown}
-                    className="w-full min-h-[46px] px-4 py-2 rounded-2xl bg-teal-50 border border-teal-200 hover:border-teal-600 hover:bg-teal-100/70 active:bg-teal-100 text-teal-900 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <HeartPulse className="w-4 h-4 text-teal-700 shrink-0" />
-                    <span>Post-Sarangi Ankle Pumps (30s)</span>
-                  </button>
-                )}
-              </div>
+            {profile.quickCooldownDay && onStartQuickCooldown && (
+              <button
+                type="button"
+                onClick={onStartQuickCooldown}
+                className="w-full min-h-[48px] px-4 py-2 rounded-2xl bg-teal-50 border border-teal-200 hover:border-teal-600 hover:bg-teal-100/70 active:bg-teal-100 text-teal-900 font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition-colors"
+              >
+                <HeartPulse className="w-4 h-4 text-teal-700 shrink-0" />
+                <span>Post-Sarangi Ankle Pumps (30s)</span>
+              </button>
             )}
           </section>
         )}

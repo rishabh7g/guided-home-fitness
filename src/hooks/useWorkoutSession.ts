@@ -20,15 +20,12 @@ import {
   unlockAudio,
 } from '../services/audio';
 import {
-  applyExerciseOrder,
   clearCheckpoint,
-  getSavedExerciseOrder,
   getScheduledDayId,
   getWeekdayScheduledDayId,
   loadSameDayCheckpoint,
   rotateToNextDay,
   saveCheckpoint,
-  setSavedExerciseOrder,
   setScheduledDayId,
   type ActiveSessionCheckpoint,
 } from '../services/storage';
@@ -48,8 +45,6 @@ export interface WorkoutSessionController {
   isWeekdayLocked: boolean;
   isDaily: boolean;
   isRestDay: boolean;
-  orderedScheduledExercises: ExerciseItem[];
-  isCustomOrder: boolean;
   isRunningQuickCooldown: boolean;
   cursor: SessionCursor | null;
   currentExercise: ExerciseItem | null;
@@ -69,8 +64,6 @@ export interface WorkoutSessionController {
   continueWorkout: () => void;
   startOver: () => void;
   switchScheduledDay: () => void;
-  moveExercise: (exerciseId: string, direction: 'up' | 'down') => void;
-  resetExerciseOrder: () => void;
   completeRepStep: () => void;
   skipBufferOrRest: () => void;
   addRestSeconds: (sec?: number) => void;
@@ -97,43 +90,9 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     }
     return getScheduledDayId(profileId, days);
   });
-  const [exerciseOrder, setExerciseOrderState] = useState<string[] | null>(() => {
-    const initialDayId =
-      isWeekdayLocked && weekdayTarget && weekdayTarget !== 'rest'
-        ? weekdayTarget
-        : getScheduledDayId(profileId, days);
-    return getSavedExerciseOrder(profileId, initialDayId);
-  });
-
-  const baseScheduledDay = useMemo(
+  const scheduledDay = useMemo(
     () => days.find((d) => d.id === scheduledDayId) ?? days[0],
     [days, scheduledDayId]
-  );
-
-  const orderedScheduledExercises = useMemo(
-    () =>
-      profile.allowReorder
-        ? applyExerciseOrder(baseScheduledDay.exercises, exerciseOrder)
-        : baseScheduledDay.exercises,
-    [baseScheduledDay, exerciseOrder, profile.allowReorder]
-  );
-
-  const isCustomOrder = useMemo(() => {
-    if (!profile.allowReorder) return false;
-    const defaultIds = baseScheduledDay.exercises.map((ex) => ex.id);
-    const currentIds = orderedScheduledExercises.map((ex) => ex.id);
-    return (
-      defaultIds.length === currentIds.length &&
-      defaultIds.some((id, idx) => id !== currentIds[idx])
-    );
-  }, [baseScheduledDay, orderedScheduledExercises, profile.allowReorder]);
-
-  const scheduledDay = useMemo(
-    () =>
-      profile.allowReorder
-        ? { ...baseScheduledDay, exercises: orderedScheduledExercises }
-        : baseScheduledDay,
-    [baseScheduledDay, orderedScheduledExercises, profile.allowReorder]
   );
 
   const [checkpoint, setCheckpoint] = useState<ActiveSessionCheckpoint | null>(() =>
@@ -272,7 +231,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
           if (!isWeekdayLocked && !isDaily) {
             const nextId = rotateToNextDay(profileId, days, day.id);
             setScheduledDayIdState(nextId);
-            setExerciseOrderState(getSavedExerciseOrder(profileId, nextId));
           }
         }
         announceStage(day, nextCursor);
@@ -399,35 +357,9 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     const nextDay = days[(idx + 1) % days.length];
     setScheduledDayId(profileId, nextDay.id);
     setScheduledDayIdState(nextDay.id);
-    setExerciseOrderState(getSavedExerciseOrder(profileId, nextDay.id));
     clearCheckpoint(profileId);
     setCheckpoint(null);
   }, [days, isDaily, isWeekdayLocked, profileId, scheduledDay.id]);
-
-  const moveExercise = useCallback(
-    (exerciseId: string, direction: 'up' | 'down') => {
-      if (!profile.allowReorder) return;
-      const ids = orderedScheduledExercises.map((ex) => ex.id);
-      const idx = ids.indexOf(exerciseId);
-      if (idx === -1) return;
-      const swapIdx = direction === 'up' ? idx - 1 : idx + 1;
-      if (swapIdx < 0 || swapIdx >= ids.length) return;
-      const nextIds = [...ids];
-      [nextIds[idx], nextIds[swapIdx]] = [nextIds[swapIdx], nextIds[idx]];
-      setSavedExerciseOrder(profileId, baseScheduledDay.id, nextIds);
-      setExerciseOrderState(nextIds);
-      clearCheckpoint(profileId);
-      setCheckpoint(null);
-    },
-    [baseScheduledDay.id, orderedScheduledExercises, profile.allowReorder, profileId]
-  );
-
-  const resetExerciseOrder = useCallback(() => {
-    setSavedExerciseOrder(profileId, baseScheduledDay.id, null);
-    setExerciseOrderState(null);
-    clearCheckpoint(profileId);
-    setCheckpoint(null);
-  }, [baseScheduledDay.id, profileId]);
 
   const completeRepStep = useCallback(() => {
     unlockAudio();
@@ -543,8 +475,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     isWeekdayLocked,
     isDaily,
     isRestDay,
-    orderedScheduledExercises,
-    isCustomOrder,
     isRunningQuickCooldown,
     cursor,
     currentExercise,
@@ -564,8 +494,6 @@ export function useWorkoutSession(profile: WorkoutProfile): WorkoutSessionContro
     continueWorkout,
     startOver,
     switchScheduledDay,
-    moveExercise,
-    resetExerciseOrder,
     completeRepStep,
     skipBufferOrRest,
     addRestSeconds,

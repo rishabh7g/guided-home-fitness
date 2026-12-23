@@ -56,7 +56,6 @@ export interface WorkoutProfileSummary {
 export interface WorkoutProfile extends WorkoutProfileSummary {
   scheduleMode?: ScheduleMode;
   weeklySchedule?: Record<Weekday, string>;
-  allowReorder?: boolean;
   completeNote?: string;
   quickCooldownDay?: WorkoutDay;
   days: WorkoutDay[];

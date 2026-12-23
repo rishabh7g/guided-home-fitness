@@ -5,7 +5,6 @@
   "tagline": "Seated Morning Warm-Up • Pre-Sarangi Daily",
   "daysCount": 1,
   "scheduleMode": "daily",
-  "allowReorder": true,
   "completeNote": "Ready for your sarangi practice! Tap Post-Sarangi Ankle Pumps (30s) before standing up afterward.",
   "quickCooldownDay": {
     "id": "post_sarangi_cooldown",

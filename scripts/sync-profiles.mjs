@@ -162,7 +162,6 @@ for (const profileFile of profileFiles) {
     daysCount: normalizedDays.length,
     ...(profile.scheduleMode ? { scheduleMode: profile.scheduleMode } : {}),
     ...(profile.weeklySchedule ? { weeklySchedule: profile.weeklySchedule } : {}),
-    ...(typeof profile.allowReorder === 'boolean' ? { allowReorder: profile.allowReorder } : {}),
     ...(profile.completeNote ? { completeNote: profile.completeNote } : {}),
     ...(normalizedQuickCooldownDay ? { quickCooldownDay: normalizedQuickCooldownDay } : {}),
     days: normalizedDays,
