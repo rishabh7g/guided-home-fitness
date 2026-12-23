@@ -25,6 +25,12 @@ describe('Guided Home Fitness multi-profile UI flows', () => {
     render(<App />);
 
     expect(await screen.findByText('Choose Your Profile')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Bharat/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Kul/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Rekha/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Tap your name to open your workouts/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Your device remembers your profile automatically/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Pre-Sarangi Daily/i)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Rekha/i }));
 
     expect(await screen.findByText(/Monday's Workout/i)).toBeInTheDocument();
